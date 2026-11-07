@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 import time,sys,os
 from libTerm import Term
-from libTerm import Mode,Coord,Color,ColorSet,Context
+from libTerm import Mode, Color,ColorSet,Context
+from libTerm.modules.class_coord import Coord
 from libTerm.modules.class_frame import Frame
 from libTerm.modules.class_menu import Grid,Formatting
 from libTerm.modules.class_controls import Controls
@@ -66,7 +67,7 @@ def main(term):
 	loop = asyncio.new_event_loop()
 	asyncio.set_event_loop(loop)
 	ctx = Context('Main',term=term, loop=loop)
-	ctx.
+
 	frame=Frame(		name='frmGridMenu',
 		location=Coord(5, 5))
 

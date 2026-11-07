@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 import asyncio
 
-from libTerm import Coord,Colors,Ansi,Move
+from libTerm import Colors,Ansi,Move
+from libTerm.modules.class_coord import Coord
 from libTerm import Term
 from libTerm.components.enums import DrawState
 from abc import ABCMeta, abstractmethod

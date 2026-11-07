@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 from libTerm import Term
-from libTerm import Coord,Color,Buffer
+from libTerm import Color,Buffer
+from libTerm.modules.class_coord import Coord
 from libTerm.modules.class_display import LineDisplay
 
 class Bar:

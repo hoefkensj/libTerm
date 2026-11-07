@@ -2,7 +2,7 @@
 import sys
 
 from libTerm import Term
-from libTerm import Coord
+from libTerm.modules.class_coord import Coord
 import time
 
 

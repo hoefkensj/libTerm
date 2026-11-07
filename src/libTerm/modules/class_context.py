@@ -3,7 +3,9 @@ import asyncio
 
 from libTerm.modules.class_controls import Controls
 from libTerm.modules.class_frame import Frame
-from libTerm import Coord
+from libTerm.modules.class_coord import Coord
+
+
 class Context():
 	def __init__(s,term,loop=None,name=None):
 		s.term=term

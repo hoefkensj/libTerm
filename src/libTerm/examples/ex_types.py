@@ -1,5 +1,7 @@
 #!/usr/bin/env python
-from libTerm import Coord,Color,
+from libTerm import Color,
+from libTerm.modules.class_coord import Coord
+
 
 def main(term):
 	print(Types.Color(255, 0, 0))

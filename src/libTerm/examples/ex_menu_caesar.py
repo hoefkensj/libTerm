@@ -1,5 +1,6 @@
 #!/usr/bin/env python
-from libTerm import Term,Coord,Color,ColorSet,Ansi
+from libTerm import Term, Color,ColorSet,Ansi
+from libTerm.modules.class_coord import Coord
 from libTerm.modules.class_menu import Menu
 import atexit,asyncio
 

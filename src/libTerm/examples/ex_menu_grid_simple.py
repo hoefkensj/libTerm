@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 import time,sys,os
 from libTerm import Term
-from libTerm import Mode,Coord,Color,ColorSet
+from libTerm import Mode, Color,ColorSet
+from libTerm.modules.class_coord import Coord
 from libTerm.modules.class_menu import Grid
 import asyncio
 from random import randint

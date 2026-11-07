@@ -3,6 +3,18 @@
 from libTerm import Term
 from libTerm import Mode
 import asyncio
+STRINGS={'note': '''\x1b[1;4;30;43mNote:\x1b[m\x1b[1;33mthe \x1b[1;31m\\x1b\x1b[1;33m is the ansi escape initializer.
+	\x1b[1;31m\\x1b\x1b[1;33m == \x1b[1;31m\\033\x1b[1;33m (octal) == \x1b[1;31m\\^e\x1b[1;33m (escape)
+	the \x1b[1;31m'['\x1b[1;33m indicates that a sequence follows...
+	the A,B,C,D and their hex values 41,..,44 : the ascii values of those letters
+	-> pressing the up-arrow sends the byte sequence (hex) 1b 5b 41, or ESC [ A.
+	---> there is no difference between printing that sequence and pressing the key. 
+	
+'''}
+	
+
+
+
 
 tpl_arrowkeys = '\x1b[10G\x1b[0;31m{ANSI}\x1b[m \x1b[20G:\x1b[25G\x1b[0;32m{SYMBOL}\x1b[0;2m\x1b[45G({HEX})'
 tpl_matched = '\x1b[9;10H\x1b[1;31m{MATCH}\x1b[25G\x1b[1;32m{KEY}\x1b[m'
@@ -20,7 +32,8 @@ def init():
 	print('-' * 80)
 	print_index()
 	print('\x1b[8;1H\x1b[mPress arrow keys to Test:', '\x1b[9;3HInput:\x1b[20GKey:')
-	print('\x1b[15;1HPress \x1b[31mq\x1b[m to quit')
+	print('\x1b[14;1H'+STRINGS['note'])
+	print('\x1b[12;1HPress \x1b[31mq\x1b[m to quit')
 
 	"""	
 		WARNING:

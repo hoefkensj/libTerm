@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
-from libTerm import Color,Ansi,ColorSet,ColorPalette,Coord
+from libTerm import Color,Ansi,ColorSet,ColorPalette
+from libTerm.modules.class_coord import Coord
 from libTerm.components import Selector
 class ChangeSet:
 	def __init__(s,markup=None):

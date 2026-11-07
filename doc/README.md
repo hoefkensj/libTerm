@@ -38,14 +38,15 @@ A direct interface to terminal I/O and ANSI control codes. Useful for:
 ## Basic Usage
 
 ```python
-from libTerm import Term, Mode, Coord
+from libTerm import Term, Mode
+from libTerm.modules.class_coord import Coord
 
 term = Term()
 
 # Query terminal state
-print(f"Size: {term.size.xy}")          # (width, height)
-print(f"Cursor at: {term.cursor.xy}")   # (x, y)
-print(f"BG color: {term.color.bg}")     # Current background color
+print(f"Size: {term.size.xy}")  # (width, height)
+print(f"Cursor at: {term.cursor.xy}")  # (x, y)
+print(f"BG color: {term.color.bg}")  # Current background color
 ```
 
 ## Terminal Modes
@@ -99,7 +100,8 @@ vs. using `input()`:
 Position the cursor, move it, or hide it:
 
 ```python
-from libTerm import Coord
+
+from libTerm.modules.class_coord import Coord
 
 # Set cursor position (1-indexed)
 term.cursor.xy = Coord(10, 5)

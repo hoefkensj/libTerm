@@ -42,12 +42,11 @@ class Term(baseTerm):
 		# shortcuts
 
 
-
-
-
 	def __cleanup__(s):
 		if s.mode is not None:
-			s.modes.set(s.MODE.NORMAL)
+			s.mode = s.MODE.NORMAL
+		if s.buffer is not None:
+			s.buffer = s.BUFFER.MAIN
 
 
 	@property

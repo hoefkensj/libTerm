@@ -1,6 +1,7 @@
 import re
 
-from libTerm.components.base import Coord,Store,makeCoord
+from libTerm.components.base import Store
+from libTerm.modules import  Coord
 from libTerm.components.enums import StoreStop as Stop
 from libTerm.components.enums import Ansi,Move
 
