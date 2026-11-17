@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 import termios,os,sys,atexit
 
-from libTerm.components.structs import TermTty
 from libTerm.term.base import baseTerm
-from libTerm.components import TermAttrs,TermBuffers,TermSize,TermModes,TermColors,Cursor
+from libTerm.components.structs import TermAttrs,TermBuffers,TermSize,TermModes,TermColors,TermTty
+from libTerm.modules.class_cursor import Cursor
 from libTerm.components import Buffer,Mode,Ansi
 # Indices for termios list.
 IFLAG = 0;OFLAG = 1;CFLAG = 2;LFLAG = 3;ISPEED = 4;OSPEED = 5;CC = 6

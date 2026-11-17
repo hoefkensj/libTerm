@@ -1,13 +1,13 @@
 #!/usr/bin/env python
-# !/usr/bin/env python
+
 from select import select
 import os,sys
 import asyncio
+from libTerm import term
 
 class Input():
 	def __init__(s,**k):
 		super().__init__()
-		s.term = k.get('term')
 		s.tty=k.get('tty')
 		s.std=sys.stdin
 		s._buffer = []
@@ -96,7 +96,7 @@ class Input():
 		s._buffer = []
 
 	def query(s,ansi):
-		s.term.attr.echo=False
+		Term.attr.echo=False
 		s.term.attr.setcbreak()
 		s.term.mode=s.term.MODE.CONTROL
 		# s.term.tty.output.write(ansi)

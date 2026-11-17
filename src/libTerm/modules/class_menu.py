@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
-from libTerm import Color,Ansi,ColorSet,ColorPalette
+from libTerm import Color,Ansi
+from libTerm.components.rgbcolor import ColorSet
 from libTerm.modules.class_coord import Coord
 from libTerm.components import Selector
 class ChangeSet:
@@ -667,8 +668,10 @@ class Formatting:
 		s.confirm=''
 		s.reset=Ansi.RESET
 		s.maxwidth=None
-		s.color=ColorSet(fg=Color(64,192,192),bg=None)
-
+		s.colors=None
+	def setColors(s,colors):
+		from libTerm import  Colors
+		s.colors=Colors.ColorSet(fg=Color(64,192,192),bg=None)
 	@property
 	def fg(s):
 		return s.color.fg

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-from libTerm.modules.class_coord import EditCoord as Coord
+
 
 
 # a=Coord(6,5)

@@ -1,11 +1,4 @@
-import shutil
-import ctypes
-import sys
-import msvcrt
-import atexit
-import struct
-from libTerm.term.types import Color
-from libTerm.term.types import Size
+
 
 class Colors:
 	def __init__(s,**k):

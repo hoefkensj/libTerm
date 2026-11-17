@@ -1,16 +1,13 @@
 #!/usr/bin/env python
 import asyncio
 
-from libTerm.modules.class_controls import Controls
-from libTerm.modules.class_frame import Frame
-from libTerm.modules.class_coord import Coord
 
 
-class Context():
-	def __init__(s,term,loop=None,name=None):
-		s.term=term
-		s.loop=loop
+
+class Context:
+	def __init__(s,loop=None,name=None):
 		s.name=name
+		s._loop=loop
 		s._frames={}
 		s._spacefill=[]
 		s._frameid=0
@@ -19,7 +16,7 @@ class Context():
 		s.frame=None
 		s.controls=None
 		s._location=Coord(1,1)
-		s._size=Coord(*s.term.size.xy)
+		s._size=Coord(1,1)
 		s._show=False
 
 	def _mkframeid(s):
@@ -33,9 +30,10 @@ class Context():
 			s.controls=None
 
 	def addFrame(s,**k):
+		from libTerm.modules.class_frame import Frame
 		fid=s._mkframeid()
 		frm=Frame(s, **k)
-		s.__setattr__(k.get('name'),frm)
+		s.__setattr__(k.get('name',f'frm{str(fid).capitalize()}'),frm)
 		s._frames[fid]=frm
 		if s._focusid==0:
 			s.focusFrame(fid)
@@ -45,10 +43,10 @@ class Context():
 	def focusFrame(s,frameid):
 		frameid=frameid%(s._idcount+1)
 		if s.frame is not None:
-			s.frame.focus(False)
+			s.frame.focus=False
 		s.frame=s._frames.get(frameid)
 		if frameid !=0:
-			s.frame.focus(True)
+			s.frame.focus=True
 			s._frameid=frameid
 		s._focusid=frameid
 

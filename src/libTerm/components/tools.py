@@ -9,10 +9,6 @@ def LOCparser(stdin):
 		return buf
 	return parser
 
-
-
-
-
 def COLparser(stdin):
 	def parser():
 		from libTerm import Colors

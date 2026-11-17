@@ -5,31 +5,25 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bc73ff2f-338a-4651-a389-91491c2041b6" name="Changes" comment="added tests , prolly not that usefull as its only testing if stuff exists , and written by copilot">
+      <change afterPath="$PROJECT_DIR$/src/libTerm/term/Atrributes/__init__.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/libTerm/term/glob.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/doc/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/doc/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/components/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/components/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/components/cursor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/cursor.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/components/enums.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/enums.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/components/cursor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_cursor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/components/input.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/input.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/components/rgbcolor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/rgbcolor.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/components/structs.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/structs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_arrowkeys.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_arrowkeys.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_context.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_context.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/components/tools.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/tools.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_frame_nested_linedisp.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_frame_nested_linedisp.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_menu_caesar.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_menu_caesar.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_menu_grid_big.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_menu_grid_big.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_menu_grid_simple.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_menu_grid_simple.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_menu_list_simple.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_menu_list_simple.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_types.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_types.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/modules/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_block.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_block.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_context.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_context.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_display.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_display.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_controls.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_controls.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_frame.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_frame.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_menu.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_menu.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/term/posix.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/term/posix.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/manual_inspection/test_buffers.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/manual_inspection/test_buffers.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/test_cursor.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_cursor.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -79,35 +73,39 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="file://$USER_HOME$/.cache/JetBrains/PyCharmCE2025.1/python_stubs/-1711940630/termios.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$USER_HOME$/.cache/JetBrains/PyCharmCE2025.1/python_stubs/1055943265/termios.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$PROJECT_DIR$/pyproject.toml" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/__init__.py" root0="SKIP_INSPECTION" />
+    <setting file="file://$APPLICATION_HOME_DIR$/plugins/python-ce/helpers/pydev/_pydev_imps/_pydev_execfile.py" root0="SKIP_INSPECTION" />
+    <setting file="file://$PROJECT_DIR$/pyproject.toml" root0="SKIP_INSPECTION" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/__init__.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/components/__init__.py" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/components/base.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/components/cursor.py" root0="SKIP_INSPECTION" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/components/enums.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/components/rgbcolor.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/components/structs.py" root0="SKIP_INSPECTION" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/components/input.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/components/rgbcolor.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/components/structs.py" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/components/tools.py" root0="SKIP_INSPECTION" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/examples/__init__.py" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_arrowkeys.py" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_frame_nested_linedisp.py" root0="SKIP_INSPECTION" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_frame_nested_linedisp.py" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_menu_caesar.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_menu_grid_big.py" root0="SKIP_INSPECTION" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_menu_grid_big.py" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_menu_list_simple.py" root0="SKIP_INSPECTION" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_minimal_userin.py" root0="SKIP_INSPECTION" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/examples/ex_snake_manual.py" root0="SKIP_INSPECTION" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/__init__.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_block.py" root0="SKIP_INSPECTION" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_context.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_controls.py" root0="SKIP_INSPECTION" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_coord.py" root0="SKIP_INSPECTION" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_display.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_frame.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_menu.py" root0="SKIP_INSPECTION" />
-    <setting file="file://$PROJECT_DIR$/src/libTerm/term/__init__.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_frame.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/modules/class_menu.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/src/libTerm/term/__init__.py" root0="SKIP_INSPECTION" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/term/base.py" root0="SKIP_INSPECTION" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/term/mock.py" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/term/posix.py" root0="SKIP_INSPECTION" />
     <setting file="file://$PROJECT_DIR$/src/libTerm/term/virt.py" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/tests/test_cursor.py" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/tests/test_store.py" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$APPLICATION_HOME_DIR$/plugins/python-ce/helpers/pydev/_pydev_imps/_pydev_execfile.py" root0="SKIP_INSPECTION" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1
@@ -161,6 +159,7 @@
     "Python.__init__.executor": "Run",
     "Python.__main__.executor": "Run",
     "Python.base.executor": "Run",
+    "Python.class_block.executor": "Run",
     "Python.class_coord.executor": "Run",
     "Python.class_frame (1).executor": "Run",
     "Python.class_frame.executor": "Run",
@@ -189,12 +188,14 @@
     "Python.ex_snake_automatic.executor": "Run",
     "Python.ex_snake_manual.executor": "Run",
     "Python.example.executor": "Run",
+    "Python.glob.executor": "Run",
     "Python.input.executor": "Run",
     "Python.posix.executor": "Run",
     "Python.python -m build.executor": "Run",
     "Python.python -m twine upload dist/*.executor": "Run",
     "Python.scratch_37.executor": "Run",
     "Python.scratch_54.executor": "Run",
+    "Python.scratch_56.executor": "Run",
     "Python.structs.executor": "Run",
     "Python.test.executor": "Run",
     "Python.types.executor": "Run",
@@ -205,8 +206,8 @@
     "RunOnceActivity.git.unshallow": "true",
     "copilot.chat.legacySessionMetadata.migrated": "true",
     "git-widget-placeholder": "master",
-    "last_opened_file_path": "/vol/NTFSDV5/users/HuurLijster",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
+    "last_opened_file_path": "/users/jeroen/Development/Code/Python/Projects/libTerm/src/libTerm/term",
+    "settings.editor.selected.configurable": "Csv.Editor.Settings"
   }
 }]]></component>
   <component name="RecentsManager">
@@ -216,13 +217,14 @@
       <recent name="H:\libTerm\src\libTerm" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/libTerm/term" />
       <recent name="$PROJECT_DIR$/src/libTerm" />
       <recent name="$PROJECT_DIR$/Examples" />
       <recent name="$PROJECT_DIR$/libextra" />
       <recent name="$PROJECT_DIR$/.local/venvs" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.class_frame (1)">
+  <component name="RunManager" selected="Python.ex_frame_nested_linedisp">
     <configuration name="__init__" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <module name="libTerm" />
       <option name="ENV_FILES" value="" />
@@ -245,28 +247,6 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="class_coord" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="libTerm" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/libTerm/modules" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/libTerm/modules/class_coord.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
     <configuration name="class_frame (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="libTerm" />
       <option name="ENV_FILES" value="" />
@@ -283,7 +263,7 @@
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/libTerm/modules/class_frame.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="EMULATE_TERMINAL" value="true" />
       <option name="MODULE_MODE" value="false" />
       <option name="REDIRECT_INPUT" value="false" />
       <option name="INPUT_FILE" value="" />
@@ -349,7 +329,29 @@
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/libTerm/examples/ex_frame_nested_linedisp.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="true" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="ex_menu_grid_big" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="libTerm" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/libTerm/examples" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/libTerm/examples/ex_menu_grid_big.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
       <option name="MODULE_MODE" value="false" />
       <option name="REDIRECT_INPUT" value="false" />
       <option name="INPUT_FILE" value="" />
@@ -377,7 +379,7 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="scratch_54" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+    <configuration name="glob" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="libTerm" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -386,11 +388,11 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$APPLICATION_CONFIG_DIR$/scratches" />
-      <option name="IS_MODULE_SDK" value="false" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/libTerm/term" />
+      <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="SCRIPT_NAME" value="$APPLICATION_CONFIG_DIR$/scratches/scratch_54.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/libTerm/term/glob.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -426,21 +428,28 @@
       <item itemvalue="Python.class_frame" />
       <item itemvalue="Python.ex_colors" />
       <item itemvalue="Python.example" />
-      <item itemvalue="Python.structs" />
-      <item itemvalue="Python.class_coord" />
-      <item itemvalue="Python.class_frame (1)" />
+      <item itemvalue="Python.glob" />
       <item itemvalue="Python.ex_frame_nested_linedisp" />
-      <item itemvalue="Python.scratch_54" />
+      <item itemvalue="Python.ex_menu_grid_big" />
+      <item itemvalue="Python.class_frame (1)" />
+      <item itemvalue="Python.structs" />
     </list>
     <recent_temporary>
       <list>
-        <item itemvalue="Python.class_frame (1)" />
-        <item itemvalue="Python.structs" />
-        <item itemvalue="Python.scratch_54" />
         <item itemvalue="Python.ex_frame_nested_linedisp" />
-        <item itemvalue="Python.class_coord" />
+        <item itemvalue="Python.ex_menu_grid_big" />
+        <item itemvalue="Python.class_frame (1)" />
+        <item itemvalue="Python.glob" />
+        <item itemvalue="Python.structs" />
       </list>
     </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-7bb8055f9097-cbfc7b97e6b2-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-252.28238.29" />
+      </set>
+    </attachedChunks>
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
@@ -603,17 +612,17 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/libTerm/modules/class_menu.py</url>
-          <line>373</line>
+          <line>374</line>
           <option name="timeStamp" value="67" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/libTerm/modules/class_menu.py</url>
-          <line>517</line>
+          <line>518</line>
           <option name="timeStamp" value="71" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/libTerm/modules/class_menu.py</url>
-          <line>610</line>
+          <line>611</line>
           <option name="timeStamp" value="75" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -622,14 +631,14 @@
           <option name="timeStamp" value="80" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/src/libTerm/modules/class_frame.py</url>
-          <line>308</line>
-          <option name="timeStamp" value="84" />
+          <url>file://$PROJECT_DIR$/src/libTerm/components/input.py</url>
+          <line>7</line>
+          <option name="timeStamp" value="89" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/src/libTerm/components/input.py</url>
-          <line>6</line>
-          <option name="timeStamp" value="89" />
+          <url>file://$PROJECT_DIR$/src/libTerm/components/structs.py</url>
+          <line>588</line>
+          <option name="timeStamp" value="90" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>

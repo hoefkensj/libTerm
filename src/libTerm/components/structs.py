@@ -1,21 +1,12 @@
-import dataclasses  #!/usr/bin/env python
-import sys,os,termios
+#!/usr/bin/env python
+import sys,os,termios,pty,subprocess,asyncio,dataclasses
 from collections import namedtuple
 from copy import deepcopy
 from dataclasses import dataclass, field
 from os import get_terminal_size
-
-
-from libTerm.components.rgbcolor import RGBColor
-from libTerm.components.enums import Ansi,Move
-from libTerm.components import Input,Output
-import asyncio
 from abc import ABCMeta, abstractmethod
 from enum import IntEnum
-import pty
-import subprocess
 
-from libTerm.modules.class_coord import Coord
 
 # Indices for termios list.
 IFLAG = 0;OFLAG = 1;CFLAG = 2;LFLAG = 3;ISPEED = 4;OSPEED = 5;CC = 6
@@ -34,13 +25,13 @@ class IOFlag(IntEnum):
 
 class TermAttrs():
 	def __init__(s,**k):
-		s.term=k.get('term')
+		s._term=k.get('term')
 		s.stack=[]
 		s.active=[]
 		s.init=[]
 		s.staged=[]
 		s.attrs={}
-		if s.term.tty.isatty:
+		if s._term.tty.isatty:
 			s.__startup__()
 		# for attr in zip(IOFlag.)
 		#
@@ -183,12 +174,10 @@ class TermAttrs():
 		s._update_()
 		s._canon=enable
 
-class TermColors():
+class TermColors:
 
-	COLOR=RGBColor
-	ANSI=Ansi
 	def __init__(s, **k):
-		s.term = k.get('term')
+		s._term = k.get('term')
 		s._specs = {'_fg': s.ANSI.COLFG, '_bg': s.ANSI.COLBG,'swap':7,'unswap':27}
 		s._ansi_a = '\x1b[{spec}m'
 		s._swapped=False
@@ -199,7 +188,7 @@ class TermColors():
 
 
 	def _postinit(s):
-		if s.term.tty.isatty:
+		if s._term.tty.isatty:
 			s._update_()
 
 
@@ -219,11 +208,11 @@ class TermColors():
 
 	@property
 	def fg(s):
-		s._fg = s.term.tty.input.query(s._specs['_fg'])
+		s._fg = s._term.tty.input.query(s._specs['_fg'])
 		return s._fg
 	@property
 	def bg(s):
-		s._bg = s.term.tty.input.query(s._specs['_bg'])
+		s._bg = s._term.tty.input.query(s._specs['_bg'])
 		return s._bg
 	@fg.setter
 	def fg(s,buffer):
@@ -450,7 +439,10 @@ class RealTTY:
 
 class TermTty:
 	def __init__(s,**k):
-		s.term=k.get('term')
+		import libTerm
+		from libTerm.components.input import Input
+		from libTerm.components.output import Output
+		s.term=libTerm.term
 		# s.virtual=VirtTTY(term=s.term)
 		# if s.outistty and s.inistty:
 		# 	s.tty = RealTTY(term=s.term)
@@ -573,8 +565,12 @@ class FixedSet(dict):
 
 
 class Border:
+	Ansi=Term.ANSI
 	def __init__(s,**k):
-		s._term=k.get('term')
+		s._ctx=k.get('ctx',Context(k.get('term')))
+
+
+		s._parent=k.get('parent')
 		s._sym=k.get('symbols',k.get('syms',SymbolSet()))
 		s._size=None
 		s._location=None
@@ -583,22 +579,45 @@ class Border:
 		s._subtitle=None
 		s._status=None
 		s._line=0
+
 	@property
-	def sym(s):	return s._sym
+	def MIDS(s): return s.mid*(s.size.y-2)
+	@property
+	def HLS(s): return '{HL}'*(s.size.x-2)
+
+	@property
+	def sym(s): return s._sym
 	@sym.setter
-	def sym(s,syms):s._sym=syms
+	def sym(s,syms): s._sym=syms
+
 	@property
-	def top(s):	return s.location.ansi+'{MKUP}'+s.header+Ansi.RESET
+	def top(s): return s.location.ansi+'{MKUP}'+s.header+s.Ansi.RESET
+
 	@property
-	def dat(s):	return '{MKUP}'+s.sym.VL+Ansi.RESET+Move.RIGHT(s._width-2)+'{MKUP}'+s.sym.VL+Ansi.RESET
+	def dat(s): return '{MKUP}'+s.sym.VL+Ansi.RESET+Move.RIGHT(s._width-2)+'{MKUP}'+s.sym.VL+Ansi.RESET
 	@property
-	def dats(s):
-		return [*[s.dat]*(s.size.y-2)]
+	def dats(s): return [*[s.dat]*(s.size.y-2)]
+
 	@property
-	def mid(s):return	[s.location.ansi+Move.DOWN(l+1)+line for l,line in enumerate(s.dats)]
+	def mid(s): return	[s.location.ansi+Move.DOWN(l+1)+line for l,line in enumerate(s.dats)]
+
 	@property
-	def bot(s):
-		return s.location.ansi+Move.DOWN(s.size.y-1)+'{MKUP}'+s.footer+Ansi.RESET
+	def bot(s): return s.location.ansi+Move.DOWN(s.size.y-1)+'{MKUP}'+s.footer+Ansi.RESET
+	@property
+	def title(s):return s._title
+	@title.setter
+	def title(s,text):	s._title=text
+
+	@property
+	def subtitle(s):return  s._subtitle
+	@subtitle.setter
+	def subtitle(s,text):	s._subtitle=text
+
+	@property
+	def status(s): return s._status
+	@status.setter
+	def status(s,text): s._status=text
+
 	@property
 	def header(s):
 		string=s.sym.LTC+s.sym.HL
@@ -611,14 +630,6 @@ class Border:
 		s._width=len(string)
 		return string
 	@property
-	def title(s):return s._title
-	@title.setter
-	def title(s,text):	s._title=text
-	@property
-	def subtitle(s):return  s._subtitle
-	@subtitle.setter
-	def subtitle(s,text):	s._subtitle=text
-	@property
 	def footer(s):
 		string=s.sym.HL+s.sym.RBC
 		if s.status is not None:
@@ -626,61 +637,19 @@ class Border:
 		string=s.sym.LBC+string.rjust(s.size.x-1,s.sym.HL)
 		s._width=len(string)
 		return string
-	@property
-	def status(s):
-		return s._status
-	@status.setter
-	def status(s,text):
-		s._status=text
-	@property
-	def MIDS(s):
-		return s.mid*(s.size.y-2)
-	@property
-	def HLS(s):
-		return '{HL}'*(s.size.x-2)
+
+
 	@property
 	def size(s):
 		if s._size is None:
-			s._size=s._term.size.xy
+			s._size=s._parent.size
 		if s._size.y < 3:
 			s._size =  Coord(s._size.x,3)
 		return s._size
 	@size.setter
 	def size(s,value):
 		s._size=value
-	@property
-	def location(s):
-		if s._location is None:
-			s._location=Coord(1,1)
-		return s._location
-	@location.setter
-	def location(s,value):
-		if not isinstance(value,Coord):
-			value=Coord(value)
-		s._location=value
-	@property
-	def XYL(s):
-		return Coord(s.location.x,s.location.y+s.line)
-	@property
-	def XYR(s):
-		return Coord(s.location.x+(s.size.x-1),s.location.y+s.line)
-	@property
-	def XYT(s):
-		return s.location
-	@property
-	def XYB(s):
-		return Coord(s.location.x,s.location.y+(s.size.y-1))
-	def __list__(s):
-		for n in range(s.size.y):
-			s.loc+=[
-				s.ver[n][0].format(XYL=coord(s.location.x             ,s.location.y+n),**s.syms),
-				s.ver[n][1].format(XYC=coord(s.location.x+1           ,s.location.y+n),**s.syms),
-				s.ver[n][2].format(XYR=coord(s.location.x+(s.size.x-1),s.location.y+n),**s.syms),
-				]
-		[''.join(s.top).format(**s.sym,MKUP='{FG}{BG}'),
 
-		 ''.join(s.bot).format(**s.sym, MKUP='{FG}{BG}')
-		 ]
 	def __str__(s):
 		return ''.join([s.top,*s.mid,s.bot])
 

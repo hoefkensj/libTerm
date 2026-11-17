@@ -15,66 +15,6 @@ class BaseCoord(metaclass=ABCMeta):
 		s._x = ...
 		s._y = ...
 
-
-
-class EditCoord(BaseCoord):
-	__module__ = None
-	__qualname__='Coord'
-	def __new__(s,*a,**k):
-		_x=None
-		_y=None
-		if len(a) > 0 :
-			if len(a) == 1:
-				if isinstance(a[0], Coord):
-					_x = a[0].x
-					_y = a[0].y
-				elif isinstance(a[0], (tuple, list, set)):
-					_x = a[0][0]
-					_y = a[0][1]
-				elif isinstance(a[0], dict):
-					_x = a[0].get('x',a[0].get('X',0))
-					_y = a[0].get('y',a[0].get('Y',0))
-				elif isinstance(a[0],complex):
-					_x = int(a[0].real)
-					_y = int(a[0].imag)
-				elif isinstance(a[0], int|float):
-					#check k first :
-					if len(k) == 1:
-						if any([k.get(x) for x in ['x','X','c','col']]):
-							_y=a[0]
-						elif any([k.get(y) for y in ['y','Y','r','row']]):
-							_x=a[0]
-					else:
-						_x = a[0]
-						_y = 0
-				else:
-					raise TypeError('Expected a Coord, tuple, list, set or dict of length 2, got {EXTRA}'.format(EXTRA=type(a[0])))
-			elif len(a) == 2:
-				if isinstance(a[0], int|float) and isinstance(a[1], int|float):
-					_x = int(a[0])
-					_y = int(a[1])
-				else:
-					raise TypeError('Expected two integers or floats, got {EXTRA}'.format(EXTRA=(type(a[0]), type(a[1]))))
-			else:
-				raise TypeError('Expected a Coord, tuple, list, set or dict of length 2, or two integers, got {EXTRA}'.format(EXTRA=a))
-
-		if len(k) > 0 :
-			if len(k) == 1:
-				_x=k.get('x',k.get('X',k.get('c',k.get('col',_x))))
-				_y=k.get('y',k.get('Y',k.get('r',k.get('row',_y))))
-			elif len(k)==2:
-				_x=k.get('x',k.get('X',k.get('c',k.get('col',_x))))
-				_y=k.get('y',k.get('Y',k.get('r',k.get('row',_y))))
-			else:
-				raise TypeError('Expected a Coord, tuple, list, set or dict of length 2, got {EXTRA}'.format(EXTRA=a))
-		if _x is None:
-			return lambda y : Coord(_x , y)
-		elif _y is None:
-			return lambda x : Coord(x , _y)
-		return Coord(_x, _y)
-
-
-
 @dataclass(frozen=True)
 class Coord(namedtuple('Coord', ['x', 'y'])):
 	__module__ = None
@@ -230,3 +170,59 @@ class Coord(namedtuple('Coord', ['x', 'y'])):
 	@property
 	def ansi(s):
 		return f'\x1b[{s.y};{s.x}H'
+
+class EditCoord(BaseCoord):
+	__module__ = None
+	__qualname__='Coord'
+	def __new__(s,*a,**k):
+		_x=None
+		_y=None
+		if len(a) > 0 :
+			if len(a) == 1:
+				if isinstance(a[0], Coord):
+					_x = a[0].x
+					_y = a[0].y
+				elif isinstance(a[0], (tuple, list, set)):
+					_x = a[0][0]
+					_y = a[0][1]
+				elif isinstance(a[0], dict):
+					_x = a[0].get('x',a[0].get('X',0))
+					_y = a[0].get('y',a[0].get('Y',0))
+				elif isinstance(a[0],complex):
+					_x = int(a[0].real)
+					_y = int(a[0].imag)
+				elif isinstance(a[0], int|float):
+					#check k first :
+					if len(k) == 1:
+						if any([k.get(x) for x in ['x','X','c','col']]):
+							_y=a[0]
+						elif any([k.get(y) for y in ['y','Y','r','row']]):
+							_x=a[0]
+					else:
+						_x = a[0]
+						_y = 0
+				else:
+					raise TypeError('Expected a Coord, tuple, list, set or dict of length 2, got {EXTRA}'.format(EXTRA=type(a[0])))
+			elif len(a) == 2:
+				if isinstance(a[0], int|float) and isinstance(a[1], int|float):
+					_x = int(a[0])
+					_y = int(a[1])
+				else:
+					raise TypeError('Expected two integers or floats, got {EXTRA}'.format(EXTRA=(type(a[0]), type(a[1]))))
+			else:
+				raise TypeError('Expected a Coord, tuple, list, set or dict of length 2, or two integers, got {EXTRA}'.format(EXTRA=a))
+
+		if len(k) > 0 :
+			if len(k) == 1:
+				_x=k.get('x',k.get('X',k.get('c',k.get('col',_x))))
+				_y=k.get('y',k.get('Y',k.get('r',k.get('row',_y))))
+			elif len(k)==2:
+				_x=k.get('x',k.get('X',k.get('c',k.get('col',_x))))
+				_y=k.get('y',k.get('Y',k.get('r',k.get('row',_y))))
+			else:
+				raise TypeError('Expected a Coord, tuple, list, set or dict of length 2, got {EXTRA}'.format(EXTRA=a))
+		if _x is None:
+			return lambda y : Coord(_x , y)
+		elif _y is None:
+			return lambda x : Coord(x , _y)
+		return Coord(_x, _y)

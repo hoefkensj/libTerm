@@ -4,7 +4,6 @@ import asyncio
 
 class Controls:
 	def __init__(s,**k):
-		s.term = k.get('term')
 		s.loop = k.get('loop')
 		s.tty =  s.term.tty
 		s.input= s.tty.input
@@ -19,7 +18,8 @@ class Controls:
 
 		s.event=None
 		s.partial = False
-		s.loop.add_reader(s.input.fd,s.match)
+		if s.loop is not None:
+			s.loop.add_reader(s.input.fd,s.match)
 
 	def regkey(s, key, func):
 		s.registry[key]=func

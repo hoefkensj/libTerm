@@ -3,7 +3,6 @@
 import asyncio
 import time
 from libTerm import Term
-from libTerm import Mode
 from libTerm.components.enums import StoreStop as Stop
 # class Snake:
 # 	def __init__(s,t,speed=10):
@@ -134,7 +133,7 @@ if __name__ == '__main__':
 		t.ANSI.cls()
 		t.mode = t.MODE.NORMAL
 		t.buffer = t.BUFFER.DEFAULT
-	t=Term()
+	t=Term
 	t.mode=t.MODE.CONTROL
 	atexit.register(ExitProcedure,t)
 	main(t)

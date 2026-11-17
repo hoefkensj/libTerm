@@ -141,7 +141,7 @@ class Selector:
 	def preset(s,val):
 		return lambda :s._wr(val)
 
-class Store():
+class Store:
 	def __init__(s,term=None, **k):
 		"""Simple contiguous store backed by a list of values.
 
@@ -238,31 +238,34 @@ class Store():
 		# store.pop(-1)
 		return store.values()
 
-
-from libTerm.modules.class_controls import Controls
-class Context:
-	def __init__(s,name=None,term=None,loop=None):
-		s.term=term
-		s.name=name
-		s._loop=loop
-		s.frames={}
-		s.focusid=0
-		s.frame=None
-		s.controls = Controls(term=s.term, loop=loop)
-	@property
-	def loop(s):
-		return s._loop
-	def selectFrame(s,n=1):
-		s.frame=s.frames.get(n)
-		if s.frame is not None:
-			s.frame.focus(True)
-			s.frame.draw()
-			s.focusid=n
-
-	def focusnext(s, *a):
-		if s.frame is not None:
-			s.frame.focus(False)
-		s.focusid += 1
-		if s.focusid > len(s.frames):
-			s.focusid = 0
-		s.selectFrame(s.focusid)
+#
+# from libTerm.modules.class_controls import Controls
+# class Context:
+# 	def __init__(s,name=None,term=None,loop=None):
+# 		s.term=term or s.newTerm()
+# 		s.name=name
+# 		s._loop=loop
+# 		s.frames={}
+# 		s.focusid=0
+# 		s.frame=None
+# 		s.controls = Controls(term=s.term, loop=loop)
+# 	def newTerm(s):
+# 		from libTerm import Term
+# 		return Term()
+# 	@property
+# 	def loop(s):
+# 		return s._loop
+# 	def selectFrame(s,n=1):
+# 		s.frame=s.frames.get(n)
+# 		if s.frame is not None:
+# 			s.frame.focus(True)
+# 			s.frame.draw()
+# 			s.focusid=n
+#
+# 	def focusnext(s, *a):
+# 		if s.frame is not None:
+# 			s.frame.focus(False)
+# 		s.focusid += 1
+# 		if s.focusid > len(s.frames):
+# 			s.focusid = 0
+# 		s.selectFrame(s.focusid)

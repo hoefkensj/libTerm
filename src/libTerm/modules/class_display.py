@@ -1,9 +1,8 @@
 #!/usr/bin/env python
 import asyncio
 
-from libTerm import Colors,Ansi,Move
-from libTerm.modules.class_coord import Coord
-from libTerm import Term
+
+from libTerm import Coord
 from libTerm.components.enums import DrawState
 from abc import ABCMeta, abstractmethod
 
@@ -186,6 +185,7 @@ class TemplateSet:
 		'SUFFIX':s.markup+s.suffix+s.demarkup,
 		'END':s.end	}
 
+from libTerm import Colors
 ColorSet=Colors.Set
 Color=Colors.Color
 

@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 import time,sys,os
 import asyncio
-from libTerm import Ansi
 from libTerm.modules.class_coord import Coord
 from libTerm.modules.class_display import LineDisplay
 from libTerm.modules.class_frame import Frame
