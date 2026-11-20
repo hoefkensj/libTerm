@@ -1,5 +1,8 @@
 #!/usr/bin/env python
-import os,sys
+import os
+import sys
+
+
 class Output:
 	def __init__(s,**k):
 		# super().__init__()

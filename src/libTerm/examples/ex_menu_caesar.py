@@ -1,8 +1,10 @@
 #!/usr/bin/env python
-from libTerm import Term, Color,ColorSet,Ansi
-from libTerm.modules.class_coord import Coord
+import asyncio
+import atexit
+
+from libTerm import Ansi, Color, ColorSet, Coord, Term
 from libTerm.modules.class_menu import Menu
-import atexit,asyncio
+
 
 class Caesar:
 	def __init__(s,term):

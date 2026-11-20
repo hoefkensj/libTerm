@@ -1,49 +1,47 @@
 #!/usr/bin/env python
-from libTerm import Colors
+from libTerm import Colors,Ansi
 def main(term):
+	print(Ansi.cls)
+	print("Terminal colors:\n---------------------\n")
 	print("Get terminal colors for the cursor char cell: ")
-	print("Using Term().color: ")
-	print(f"ForeGround(fg) color in 8bit rgb values {term.colors.fg.RGB8=}")
-	print(f"Same but 4 bit RGB {term.color.fg.RGB4=}")
-	print(f"BackGround(bg) color in  16Bit RGB {term.color.bg.RGB16=}")
-	print(f"these are Color Objects, they dont color things or do markup they just represent a color,in most common formats" )
-	print(f'red=Color(255,0,0) :  {Colors.Color(255,0,0,)=}')
+	print("Using Term().color:\n---------------------\n ")
+	input()
 
-	print(f"{term.color.bg.neg.RGB8=}")
-	print(f"{term.color.bg.neg.RGB32=}")
-	print(f"{term.color.fg.RGB4=}")
+	# print(f"ForeGround(fg)color: (@cursor location) :\x1b[50G {repr(term.colors._fg)}  # in 8bit RGB values ")
+	# input()
+	# print(f"\x1b[50G {term.colors.colors.fg.RGB4=}  # in 4 bit RGB values ")
+	# print(f"BackGround(bg) color (@cursor location) :\x1b[50G {term.colors.bg.RGB16=} # in 16Bit RGB values")
+	#
+	# print(f"the properties (variables) are Color Objects.\n"
+	# 	  f"They dont color things or do markup !\n"
+	# 	  f"They just represent a color")
+	# print(f"(in most common formats)" )
+	# print('USE:\n----------')
+	print('from libTerm import Colors\n')
+	print(f'red=Colors.Color(255,0,0) :  {Colors.Color(255,0,0)=}')
 
 
-async def qscan(term):
-	import asyncio
-	loop=asyncio.get_running_loop()
-	event = t.tty.input.event
-	print('press n for next example')
-	while True:
-		await asyncio.wait_for(event)
-		key = t.stdin.read()
-		print('\x1b[3;1HKey:\x1b[32m {KEY}\x1b[m'.format(KEY=key), end='', flush=True)
-		if key == 'q':
-			print('continuing')
-			break
+	print(f'green=Colors.Color("#00FF00") :  {Colors.Color(0x00,0xFF,0x00)=}')
+	#
+	# print(f"{term.colors.bg=}")
+	# print(f"{term.colors.bg=}")
+	# print(f"{term.colors.fg=}")
+	input()
+
+
 
 
 if __name__ == '__main__':
 	import atexit
 	from libTerm import Term
 	def ExitProcedure(t):
-		t.ANSI.cls()
-		t.mode = t.MODE.DEFAULT
-		t.buffer = t.BUFFER.DEFAULT
+		Ansi.cls()
+		t.mode = t.Modes.DEFAULT
+		t.buffer = t.Buffers.DEFAULT
 	t=Term()
-	print('initialized')
-	t.mode=t.MODE.CONTROL
-	t.buffer = t.BUFFER.ALTERNATE
-	t.ANSI.cls()
+	t.mode=t.Modes.CONTROL
+	t.buffer = t.Buffers.ALTERNATE
+	t.Ansi.cls()
 	atexit.register(ExitProcedure,t)
-	import asyncio
-	loop = asyncio.get_running_loop()
-	loop.add_reader(t.tty.input.fd,qscan,t)
-	loop.run_forever()
 	main(t)
 

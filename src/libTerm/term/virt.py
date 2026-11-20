@@ -1,14 +1,18 @@
 #!/usr/bin/env python
+import atexit
 import io
 import os
-import termios
-import atexit
 import sys
+import termios
 from contextlib import suppress
-from libTerm.term.structs import TermSize
-from libTerm import Mode
-from libTerm.term.cursor import  Cursor
-from libTerm.components.input import  Stdin
+
+from libTerm.components.enums import Mode
+from libTerm.components.class_input import Input as Stdin
+from libTerm.term.modules.class_size import TermSize
+from libTerm.term.modules.class_buffers import TermBuffers
+from libTerm.modules.class_colors import TermColors
+from libTerm.modules.class_cursor import Cursor
+from libTerm.term.posix import Term
 
 
 # Indices for termios list.
@@ -25,7 +29,8 @@ ICANON = termios.ICANON
 
 VMIN = 6
 VTIME = 5
-from libTerm.term.posix import Term
+
+
 class VirtTermAttrs():
 	def __init__(s,term,**k):
 		s.stored=[0,0,0,0,0,0,[0,0,0,0,0,0,0,0]]

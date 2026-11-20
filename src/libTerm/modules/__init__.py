@@ -1,14 +1,7 @@
 #!/usr/bin/env python
+"""Higher-level building blocks (frames, displays, menus, ...).
 
-
-
-# a=Coord(6,5)
-# print((6,5),type(a),repr(str(a)))
-# a=Coord(6,y=5)
-# print('(6,y=5)',type(a),repr(str(a)))
-# a=Coord(6,c=5)
-# print('(6,c=5)',type(a),repr(str(a)))
-# a=Coord(x=6,Y=5)
-# print('(x=6,Y=5)',type(a),repr(str(a)))
-# a=Coord(6+5j)
-# print('(6+5j)',type(a),repr(str(a)))
+The package initializer intentionally imports nothing.  Import the concrete
+module (for example ``libTerm.modules.class_frame``) or use the lazy public
+interface in :mod:`libTerm`.
+"""

@@ -1,3 +1,13 @@
+#!/usr/bin/env python
+import atexit
+import ctypes
+import struct
+import sys
+
+import msvcrt
+
+from libTerm.components.rgbcolor import RGBColor as Color
+from libTerm.term.modules.class_size import TermSize as Size
 
 
 class Colors:

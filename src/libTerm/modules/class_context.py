@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 import asyncio
-
-
+from libTerm.modules.class_coord import Coord
 
 
 class Context:
-	def __init__(s,loop=None,name=None):
+	def __init__(s,term=None,loop=None,name=None,**k):
 		s.name=name
+		s._term=k.get('term')
 		s._loop=loop
 		s._frames={}
 		s._spacefill=[]
@@ -25,7 +25,8 @@ class Context:
 
 	def enableControls(s,state):
 		if state:
-			s.controls=Controls(term=s.term, loop=s.loop)
+			from libTerm.modules.class_controls import Controls
+			s.controls=Controls(term=s._term, loop=s._loop)
 		else:
 			s.controls=None
 

@@ -1,11 +1,14 @@
 #!/usr/bin/env python
 import os
-from libTerm.types import mode, Coord
-from libTerm import Color, TermColors
-from libTerm.term.cursor import Cursor
-from libTerm.components.input import Stdin
-# reuse TermAttrs/TermColors/TermBuffers from posix for compatibility
-from libTerm.term.structs import TermAttrs, TermBuffers
+
+from libTerm.components.enums import Mode
+from libTerm.components.class_input import Input as Stdin
+from libTerm.components.rgbcolor import RGBColor as Color
+from libTerm.term.modules.class_buffers import TermBuffers
+from libTerm.modules.class_colors import TermColors
+from libTerm.term.modules.class_attrs import TermAttrs
+from libTerm.modules.class_coord import Coord
+from libTerm.modules.class_cursor import Cursor
 
 
 class Term():

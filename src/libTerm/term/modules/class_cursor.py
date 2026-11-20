@@ -2,9 +2,10 @@
 import re
 
 from libTerm.components.base import Store
+from libTerm.components.enums import Ansi, Move
 from libTerm.components.enums import StoreStop as Stop
-from libTerm.components.enums	import Ansi,Move
 from libTerm.modules.class_coord import EditCoord as Coord
+
 
 class Cursor():
 

@@ -1,12 +1,4 @@
 #!/usr/bin/env python
-#!/usr/bin/env python
-import asyncio
-from libTerm import Ansi
-from libTerm.modules.class_coord import Coord
-from libTerm.modules.class_display import LineDisplay
-from libTerm.modules.class_frame import Frame
-from libTerm.modules.class_controls import Controls
-from libTerm.modules.class_context import  Context
 
 
 if __name__ == '__main__':

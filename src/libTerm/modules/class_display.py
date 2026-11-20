@@ -1,10 +1,12 @@
 #!/usr/bin/env python
 import asyncio
+from abc import ABCMeta
 
-
-from libTerm import Coord
-from libTerm.components.enums import DrawState
-from abc import ABCMeta, abstractmethod
+from libTerm.components.enums import DrawState, Move
+from libTerm.components.rgbcolor import ColorSet, RGBColor as Color
+from libTerm.components.tools import Cascade
+from libTerm.modules.class_coord import Coord
+from libTerm.term import Term
 
 
 # class LineDisplay:
@@ -185,10 +187,6 @@ class TemplateSet:
 		'SUFFIX':s.markup+s.suffix+s.demarkup,
 		'END':s.end	}
 
-from libTerm import Colors
-ColorSet=Colors.Set
-Color=Colors.Color
-
 default_markup=Markup('display')
 default_markup.line=Markup('line')
 default_markup.line.default=Markup('default')
@@ -205,7 +203,7 @@ default_markup.lnr.selected=Markup('selected')
 default_markup.lnr.selected.colors=ColorSet(fg=Color(160,160,160),bg=Color(64,192,64))
 default_markup.lnr.selected.mkup=''
 
-from libTerm.components.tools import Cascade
+
 class DisplayBase(metaclass=ABCMeta):
 	STATE=DrawState
 	def __init__(s, ctx=None, parent=None,*a, **k):

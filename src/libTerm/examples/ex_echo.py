@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 import sys
+
 from libTerm import Term
+
 
 t=Term()
 

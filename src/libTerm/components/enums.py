@@ -1,5 +1,6 @@
 #!/usr/bin/env python
-from enum import IntEnum,StrEnum,IntFlag
+from enum import IntEnum, IntFlag, StrEnum
+
 
 class Mode(IntEnum):
 	NONE	= 0

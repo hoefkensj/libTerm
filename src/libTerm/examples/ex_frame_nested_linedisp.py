@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-import asyncio,sys
-from libTerm import Ansi
-from libTerm import Coord
+import asyncio
+import sys
+
+from libTerm import Ansi, Coord
+from libTerm.modules.class_context import Context
 from libTerm.modules.class_display import LineDisplay
-from libTerm.modules.class_frame import Frame
-from libTerm.modules.class_controls import Controls
-from libTerm.modules.class_context import  Context
+
 
 async def DEMODATA(f):
 	from random import randint
@@ -61,9 +61,9 @@ def main(term):
 	ctx.frm_Second.addDisplay('demo2',LineDisplay)
 	ctx.enableControls(True)
 	ctx=setControls(ctx)
-	ctx.loop.create_task(DEMODATA(ctx.frm_First))
-	ctx.loop.create_task(DEMODATA(ctx.frm_Second))
-	ctx.loop.run_forever()
+	ctx._loop.create_task(DEMODATA(ctx.frm_First))
+	ctx._loop.create_task(DEMODATA(ctx.frm_Second))
+	ctx._loop.run_forever()
 
 
 
@@ -74,14 +74,14 @@ if __name__ == '__main__':
 	from libTerm import Term
 	def ExitProcedure(t):
 		# t.ANSI.cls()
-		t.mode = t.MODE.DEFAULT
-		t.buffer = t.BUFFER.DEFAULT
+		t.mode = t.Modes.DEFAULT
+		t.buffer = t.Buffers.DEFAULT
 	# print('done')
 
 	t=Term()
 	# print('done')
 
-	t.mode=t.MODE.CONTROL
+	t.mode=t.Modes.CONTROL
 	# t.buffer = t.BUFFER.ALTERNATE
 
 

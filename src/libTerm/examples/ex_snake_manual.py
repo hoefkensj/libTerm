@@ -1,9 +1,9 @@
 # /usr/bin/env python
-
 import asyncio
-import time
-from libTerm import Term
+
 from libTerm.components.enums import StoreStop as Stop
+
+
 # class Snake:
 # 	def __init__(s,t,speed=10):
 # 		s.speed=1 / (speed or 1)

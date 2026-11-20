@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import sys
 
+
 def LOCparser(stdin):
 	def parser():
 		buf = ' '
@@ -11,7 +12,7 @@ def LOCparser(stdin):
 
 def COLparser(stdin):
 	def parser():
-		from libTerm import Colors
+		from libTerm.components.rgbcolor import Colors
 		buf = ''
 		try:
 			for i in range(23):

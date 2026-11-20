@@ -1,15 +1,21 @@
 #!/usr/bin/env python
-from asyncio import Event
-from libTerm import Term
-from libTerm.components.structs import SymbolSet, FixedSet
-from libTerm.modules.class_coord import EditCoord as Coord
-from libTerm.components.enums import DrawState
-from abc import ABCMeta, abstractmethod
 import asyncio
-from libTerm.components.structs import Border
+from abc import ABCMeta, abstractmethod
+from asyncio import Event
+
+from libTerm.components.enums import Ansi as ansi
+from libTerm.components.enums import DrawState
 from libTerm.components.rgbcolor import ColorSet
+from libTerm.components.structs import Border, FixedSet, SymbolSet
+from libTerm.modules.class_coord import EditCoord as Coord
+from libTerm.term import Term
+
 
 class FrameBase(metaclass=ABCMeta):
+
+	_term= Term()
+
+
 	State=DrawState
 	_symset = FixedSet('current','box', 'test', 'default', 'clear', 'user')
 	_prop = FixedSet('title', 'subtitle','border')
@@ -19,7 +25,6 @@ class FrameBase(metaclass=ABCMeta):
 	def __init__(s,ctx=None,*a, **k):
 		s.name = k.get('name', k.get('frm'))
 		s._ctx= ctx
-		s._term = ...
 		s._location = ...
 		s._size = ...
 
@@ -123,14 +128,24 @@ class Frame(FrameBase):
 	@property
 	def size(s):
 		if s._size is None:
-			s._size=Term.size.xy
+			s._size=s._term.size.xy
 		if s._size.y < 3:
 			s._size =  Coord(s._size.x,3)
+		if s._size.x < 3:
+			s._size = Coord( 3,s._size.y)
+		if s.location.x+s._size.x > s._term.size.xy.x:
+			x=(s.location.x + s._size.x)-s._term.size.xy.x
+			s._size=Coord(x,s._size.y)
+		if s.location.y + s._size.y > s._term.size.xy.y:
+			y = (s.location.y + s._size.y) - s._term.size.xy.y
+			s._size = Coord(s._size.x, y)
+
+
 		return s._size
 	@size.setter
 	def size(s,value):
 		s._size=value
-		s._frameborder.size=s.size
+		s._frameborder._size=s._size
 		for disp in s.displays:
 			s.displays[disp].size=s._size-Coord(2,2)
 	def _build(s):
@@ -222,7 +237,7 @@ class Frame(FrameBase):
 		s.draw()
 
 
-	async def adraw(self):
+	async def adraw(s):
 		if 	s._flags['asyncdraw'].is_set():
 			await s._flags['asyncdone'].wait()
 			s._flags['asyncdone'].clearframe()
@@ -309,7 +324,7 @@ if __name__=='__main__':
 	ctx=Context()
 	ctx.addFrame(name='frm_First',
 					  location=Coord(10,10),
-					  size=Coord(Term.size.xy.x//2 or 80,Term.size.xy.y//2 or 10),
+					  size=Coord(Term().size.xy.x//2 or 80,Term().size.xy.y//2 or 10),
 					  )
 	ctx.addFrame(name='frm_Second',
 					  location=Coord(100,10),

@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-from libTerm import Term
-from libTerm import Color,Buffer
+from libTerm.components.rgbcolor import RGBColor as Color
 from libTerm.modules.class_coord import Coord
 from libTerm.modules.class_display import LineDisplay
+
 
 class Bar:
 	def __init__(s,ctx=None,parent=None,text='',location=None,width=None,fgcolor=Color(0,0,0),bgcolor=Color(32,128,128),allign='center'):

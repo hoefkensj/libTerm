@@ -1,8 +1,9 @@
 # /usr/bin/env python
+import asyncio
 
 from libTerm import Term
-from libTerm import Mode
-import asyncio
+
+
 STRINGS={'note': '''\x1b[1;4;30;43mNote:\x1b[m\x1b[1;33mthe \x1b[1;31m\\x1b\x1b[1;33m is the ansi escape initializer.
 	\x1b[1;31m\\x1b\x1b[1;33m == \x1b[1;31m\\033\x1b[1;33m (octal) == \x1b[1;31m\\^e\x1b[1;33m (escape)
 	the \x1b[1;31m'['\x1b[1;33m indicates that a sequence follows...

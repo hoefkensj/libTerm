@@ -1,13 +1,12 @@
 #!/usr/bin/env python
-import time,sys,os
-from libTerm import Term
-from libTerm import Mode, Color,Context
-from libTerm.modules.class_coord import Coord
-from libTerm.modules.class_frame import Frame
-from libTerm.modules.class_menu import Grid,Formatting
-from libTerm.modules.class_controls import Controls
 import asyncio
 from random import randint
+
+from libTerm import Coord
+from libTerm.modules.class_context import Context
+from libTerm.modules.class_frame import Frame
+from libTerm.modules.class_menu import Formatting, Grid
+
 
 def controls(term,M):
 	from libTerm.components.enums import Ansi

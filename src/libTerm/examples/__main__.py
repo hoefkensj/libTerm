@@ -2,7 +2,9 @@
 import importlib
 import pkgutil
 import time
-from libTerm.term import Term
+
+from libTerm import Term
+
 
 def discover_modules():
 	"""Return a sorted list of example module names in the libTerm.examples package.

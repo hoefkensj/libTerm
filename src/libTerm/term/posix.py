@@ -1,10 +1,18 @@
 #!/usr/bin/env python
-import termios,os,sys,atexit
+import os
+import termios
 
+from libTerm.components.enums import Ansi, Buffer, Mode
+from libTerm.term.class_tty import TermTty
+from libTerm.term.modules.class_size import TermSize
+from libTerm.term.modules.class_modes import TermModes
+from libTerm.term.modules.class_attrs import TermAttrs
+from libTerm.term.modules.class_buffers import TermBuffers
+from libTerm.term.modules.class_cursor import Cursor
+from libTerm.term.modules.class_colors import TermColors
 from libTerm.term.base import baseTerm
-from libTerm.components.structs import TermAttrs,TermBuffers,TermSize,TermModes,TermColors,TermTty
-from libTerm.modules.class_cursor import Cursor
-from libTerm.components import Buffer,Mode,Ansi
+
+
 # Indices for termios list.
 IFLAG = 0;OFLAG = 1;CFLAG = 2;LFLAG = 3;ISPEED = 4;OSPEED = 5;CC = 6
 TCSAFLUSH = termios.TCSAFLUSH;ECHO = termios.ECHO;ICANON = termios.ICANON
@@ -12,9 +20,9 @@ VMIN = 6;VTIME = 5
 
 
 class Term(baseTerm):
-	MODE = Mode
-	BUFFER = Buffer
-	ANSI = Ansi
+	Modes = Mode
+	Buffers = Buffer
+	Ansi = Ansi
 
 	def __init__(s,*a,**k):
 		s.pid = os.getpid()
@@ -34,10 +42,10 @@ class Term(baseTerm):
 		s.tty = TermTty(term=s)
 		s.attr = TermAttrs(term=s)
 		s.buffers = TermBuffers(term=s)
-		s.modes = TermModes(term=s)
 		s.colors = TermColors(term=s)
-		s.size = TermSize(term=s)
 		s.cursor = Cursor(term=s)
+		s.modes = TermModes(term=s)
+		s.size = TermSize(term=s)
 
 		# shortcuts
 
@@ -65,4 +73,7 @@ class Term(baseTerm):
 	def buffer(s,buffer):
 		s.buffers.set(buffer)
 
+	@property
+	def color(s):
+		return s.colors.name
 

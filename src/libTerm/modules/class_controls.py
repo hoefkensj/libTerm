@@ -1,12 +1,11 @@
 #!/usr/bin/env python
-import asyncio
 
 
 class Controls:
 	def __init__(s,**k):
-		s.loop = k.get('loop')
-		s.tty =  s.term.tty
-		s.input= s.tty.input
+		s._ctx=k.get('ctx')
+		s._loop=None
+		s.input= None
 		s.registry = {}
 		s.keys = set()
 		s.seqs = []
@@ -18,8 +17,18 @@ class Controls:
 
 		s.event=None
 		s.partial = False
-		if s.loop is not None:
-			s.loop.add_reader(s.input.fd,s.match)
+		if s._loop is not None:
+			s._loop.add_reader(s.input.fd, s.match)
+	@property
+	def ctx(s):
+		if s._ctx is None:
+			from libTerm.modules.class_context import Context
+			s._ctx=Context()
+			s._loop=s._ctx.loop
+			s.input=s._ctx.term.tty.input
+		return s._ctx
+
+
 
 	def regkey(s, key, func):
 		s.registry[key]=func

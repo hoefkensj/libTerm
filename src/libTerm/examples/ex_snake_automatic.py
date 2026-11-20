@@ -1,9 +1,7 @@
 # /usr/bin/env python
 import asyncio
-import time
 
-from libTerm import Mode
-from libTerm.components.enums import StoreStop
+from libTerm.components.enums import StoreStop as Stop
 
 
 class Context:

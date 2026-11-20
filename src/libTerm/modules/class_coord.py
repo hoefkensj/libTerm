@@ -1,8 +1,7 @@
 #!/usr/bin/env python
-
-from abc import ABCMeta, abstractmethod
-from dataclasses import dataclass, field
+from abc import ABCMeta
 from collections import namedtuple
+from dataclasses import dataclass, field
 
 
 class BaseCoord(metaclass=ABCMeta):

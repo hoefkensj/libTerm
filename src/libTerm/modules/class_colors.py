@@ -1,6 +1,8 @@
 #!/usr/bin/env python
-#!/usr/bin/env python
 from dataclasses import dataclass, field
+
+# from libTerm.components import Ansi
+from libTerm.components.enums import Ansi
 
 
 @dataclass(frozen=True)
@@ -198,7 +200,6 @@ class ColorSet():
 		return {'FGCOLOR':fg_esc,'BGCOLOR': bg_esc,'ULCOLOR': ul_esc}
 	@property
 	def ansi(s):
-		from libTerm import Ansi
 		fg = [38,2,s.fg.ansi()]if s.fg else ''
 		bg = [48,2,s.bg.ansi()] if s.bg else ''
 		ul = [58,2,s.ul.ansi()] if s.ul else ''
@@ -249,3 +250,5 @@ class Colors:
 	Palette = ColorPalette
 	def __call__(s, *a, **k):
 		return RGBColor(*a, **k)
+
+

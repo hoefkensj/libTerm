@@ -1,9 +1,13 @@
 #!/usr/bin/env python
+from abc import ABCMeta, abstractmethod
 
-from libTerm import Color,Ansi
-from libTerm.components.rgbcolor import ColorSet
+from libTerm.components.base import Selector
+from libTerm.components.enums import Ansi
+from libTerm.components.rgbcolor import Colors, RGBColor as Color
 from libTerm.modules.class_coord import Coord
-from libTerm.components import Selector
+from libTerm.modules.class_display import ViewRange
+
+
 class ChangeSet:
 	def __init__(s,markup=None):
 		s._old=None
@@ -34,7 +38,6 @@ class ChangeSet:
 	@new.setter
 	def new(s,value):
 		s._new=value
-from abc import ABCMeta, abstractmethod
 
 
 class MenuItem:
@@ -655,7 +658,6 @@ class Grid(MenuBase):
 # g.draw()
 # print()z
 class Formatting:
-	from libTerm import Ansi
 	CSI = Ansi.CSI
 	def __init__(s):
 		s.lpad=''
@@ -670,7 +672,6 @@ class Formatting:
 		s.maxwidth=None
 		s.colors=None
 	def setColors(s,colors):
-		from libTerm import  Colors
 		s.colors=Colors.ColorSet(fg=Color(64,192,192),bg=None)
 	@property
 	def fg(s):

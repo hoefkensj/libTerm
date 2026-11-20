@@ -1,5 +1,8 @@
-import atexit, asyncio
-from libTerm import Term,Mode,Buffer
+#!/usr/bin/env python
+import asyncio
+import atexit
+
+from libTerm import Buffer, Mode, Term
 
 
 def ExitProcedure(t):

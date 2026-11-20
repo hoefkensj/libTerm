@@ -1,15 +1,18 @@
 #!/usr/bin/env python
-
-from select import select
-import os,sys
 import asyncio
-from libTerm import term
+import os
+import sys
+from select import select
+from libTerm import Term
 
 class Input():
+
+
 	def __init__(s,**k):
 		super().__init__()
 		s.tty=k.get('tty')
 		s.std=sys.stdin
+		s._term_=k.get('term')
 		s._buffer = []
 		s._last=''
 		s._syncevent = False
@@ -19,6 +22,12 @@ class Input():
 		s.notify = asyncio.Event()
 		s.loop = None
 
+	@property
+	def _term(s):
+
+		if s._term_ is None:
+			s._term_=Term()
+		return s._term_
 	def asyncstart(s):
 		s.loop=asyncio.get_running_loop()
 		s.loop.add_reader(s.fd,s._read)
@@ -96,10 +105,11 @@ class Input():
 		s._buffer = []
 
 	def query(s,ansi):
-		Term.attr.echo=False
-		s.term.attr.setcbreak()
-		s.term.mode=s.term.MODE.CONTROL
-		# s.term.tty.output.write(ansi)
+
+		s._term_.attr.echo=False
+		s._term_.attr.setcbreak()
+		s._term_.mode=s._term.MODE.CONTROL
+		# s._term.tty.output.write(ansi)
 		parser=ansi.parser(s)
 		try:
 			s.tty.output.write(ansi)
@@ -107,7 +117,7 @@ class Input():
 			result = parser()
 
 		finally:
-			s.term.attr.set(s.term.attr.restore())
+			s._term.attr.set(s._term.attr.restore())
 		return result
 
 

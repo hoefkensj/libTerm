@@ -1,16 +1,16 @@
 #!/usr/bin/env python
-from libTerm import Term
-from libTerm import Buffer
 from time import sleep
+
+from libTerm import  Term,Buffers
 
 
 def main(term):
 	print(term.buffer)
 	sleep(2)
-	term.buffer=Buffer.ALTERNATE
+	term.buffer=Buffers.ALTERNATE
 	print(term.buffer)
 	sleep(2)
-	term.buffer=Buffer.DEFAULT
+	term.buffer=Buffers.DEFAULT
 	print(term.buffer)
 	sleep(2)
 

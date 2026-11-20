@@ -1,16 +1,12 @@
 #!/usr/bin/env python
-import time,sys,os
 import asyncio
-from libTerm.modules.class_coord import Coord
-from libTerm.modules.class_display import LineDisplay
-from libTerm.modules.class_frame import Frame
-from libTerm.modules.class_controls import Controls
-from libTerm.modules.class_context import  Context
 
-from libTerm import Term
-from libTerm import Coord,Color,ColorSet
+from libTerm import Ansi, Color, ColorSet, Coord, Mode
+from libTerm.modules.class_context import Context
+from libTerm.modules.class_display import LineDisplay
 from libTerm.modules.class_menu import Menu
-import asyncio
+from libTerm.examples.ex_frame_nested_linedisp import DEMODATA
+
 
 def setControls(ctx,control):
 	CSI=Ansi.CSI
