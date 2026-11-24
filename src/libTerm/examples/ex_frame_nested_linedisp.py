@@ -43,9 +43,9 @@ def setControls(ctx):
 def main(term):
 	loop = asyncio.new_event_loop()
 	asyncio.set_event_loop(loop)
-	framejoin_y=term.size.xy.y//2 or 10
+	framejoin_y=term.size.xy.y//2 or 5
 	locframeFirst=Coord(1,1)
-	sizeframeFirst=Coord(term.size.xy.x//2 or 80,framejoin_y)
+	sizeframeFirst=Coord(term.size.xy.x//2 or 20,framejoin_y)
 	locframeSecond=locframeFirst.y+sizeframeFirst.y+Coord(1,1).y
 	locframeSecond=Coord(1,locframeSecond)
 	ctx=Context(term,loop)
@@ -55,7 +55,7 @@ def main(term):
 				  )
 	ctx.addFrame(name='frm_Second',
 				  location=locframeSecond,
-				  size=Coord(term.size.xy.x//2 or 80, (term.size.xy.y//2 or sizeframeFirst.y)-2	),
+				  size=Coord(term.size.xy.x//2 or 15, (term.size.xy.y//4 or sizeframeFirst.y//2)-2	),
 				  )
 	ctx.frm_First.addDisplay('demo1',LineDisplay)
 	ctx.frm_Second.addDisplay('demo2',LineDisplay)

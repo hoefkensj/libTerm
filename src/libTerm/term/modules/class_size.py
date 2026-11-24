@@ -4,7 +4,7 @@ from abc import ABCMeta, abstractmethod
 from os import get_terminal_size
 
 class TermSize(metaclass=ABCMeta):
-	from libTerm.modules.class_coord import EditCoord as Coord
+	from libTerm.modules.class_coord import Coord
 	def __new__(cls, **k):
 		if cls is TermSize:
 			if k.get('term').tty.output.isatty:

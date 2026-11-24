@@ -117,21 +117,23 @@ class Move(StrEnum):
 	LEFT  = CSI+'{N}D'
 	NEXT  = CSI+'{N}F'
 	COL   = CSI+'{X}G'
-	ABS   = CSI+'{Y};{X}H'
+	ABS   = CSI+'{X};{X}H'
 
 	def __str__(s):
 		return s()
 	def __repr__(s):
 		return repr(s.value)
 	def __call__(s, *a):
-		from libTerm.modules.class_coord import Coord
+		from libTerm import Coord
 		CSI=s.CSI
 		if s.value == Move.ABS:
 			if not isinstance(a[0],Coord):
-				coord=Coord(a[0],a[1])
+				coord=Coord(*a)
 			else:
 				coord=a[0]
-			result=s.value.format(CSI=CSI,**coord)
+			X=coord.x
+			Y=coord.y
+			result=s.value.format(CSI=CSI,X=X,Y=Y)
 		else:
 			N = a[0]
 			result=s.value.format(CSI=CSI,N=N)

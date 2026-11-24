@@ -4,7 +4,7 @@ import re
 from libTerm.components.base import Store
 from libTerm.components.enums import Ansi, Move
 from libTerm.components.enums import StoreStop as Stop
-from libTerm.modules.class_coord import EditCoord as Coord
+from libTerm import Coord
 
 
 class Cursor():
@@ -36,9 +36,9 @@ class Cursor():
 
 	@xy.setter
 	def xy(s,value):
-		coord=Coord(value)
-		print(s.MOVE.ABS.format(**coord), end='', flush=True)
-		s._xyset=coord
+
+		print(s.MOVE.ABS(value), end='', flush=True)
+		s._xyset=Coord(value)
 		s.update()
 		return s.xy
 
@@ -47,7 +47,7 @@ class Cursor():
 
 	def update(s):
 
-		result = s.term.tty.input.query(s.ANSI.LOC)
+		result = s._term.tty.input.query(s.ANSI.LOC)
 		try:
 			groups = s._re.search(result).groupdict()
 			matched = Coord(int(groups['X']), int(groups['Y']))

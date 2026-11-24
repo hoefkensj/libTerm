@@ -108,7 +108,7 @@ class Input():
 
 		s._term_.attr.echo=False
 		s._term_.attr.setcbreak()
-		s._term_.mode=s._term.MODE.CONTROL
+		s._term_.mode=s._term.Modes.CONTROL
 		# s._term.tty.output.write(ansi)
 		parser=ansi.parser(s)
 		try:

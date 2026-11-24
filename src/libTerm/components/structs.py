@@ -151,7 +151,7 @@ class Border:
 	def sym(s,syms): s._sym=syms
 
 	@property
-	def top(s): return s.location.ansi+'{MKUP}'+s.header+s.Ansi.RESET
+	def top(s): return '{MKUP}'+s.header+s.Ansi.RESET
 
 	@property
 	def dat(s): return '{MKUP}'+s.sym.VL+Ansi.RESET+Move.RIGHT(s._width-2)+'{MKUP}'+s.sym.VL+Ansi.RESET
@@ -159,10 +159,10 @@ class Border:
 	def dats(s): return [*[s.dat]*(s.size.y-2)]
 
 	@property
-	def mid(s): return	[s.location.ansi+Move.DOWN(l+1)+line for l,line in enumerate(s.dats)]
+	def mid(s): return	[Move.DOWN(l+1)+line for l,line in enumerate(s.dats)]
 
 	@property
-	def bot(s): return s.location.ansi+Move.DOWN(s.size.y-1)+'{MKUP}'+s.footer+Ansi.RESET
+	def bot(s): return Move.DOWN(s.size.y-1)+'{MKUP}'+s.footer+Ansi.RESET
 	@property
 	def title(s):return s._title
 	@title.setter
