@@ -128,17 +128,22 @@ class FixedSet(dict):
 
 class Border:
 	Ansi=Ansi
-	def __init__(s,**k):
-		s._ctx=k.get('ctx',Context(k.get('term')))
-		s._parent=k.get('parent')
+	def __init__(s,ctx=None,parent=None,**k):
+		s._ctx=ctx
+		s._parent=parent
 		s._sym=k.get('symbols',k.get('syms',SymbolSet()))
 		s._size=None
-		s._location=None
-		s._width=None
+
 		s._title=None
 		s._subtitle=None
 		s._status=None
+		s._len_title=0
+		s._len_subtitle=0
+		s._len_status=0
 		s._line=0
+		s.title=k.get('title','')
+		s.subtitle=k.get('subtitle','')
+		s.status=k.get('status','')
 
 	@property
 	def MIDS(s): return s.mid*(s.size.y-2)
@@ -154,59 +159,87 @@ class Border:
 	def top(s): return '{MKUP}'+s.header+s.Ansi.RESET
 
 	@property
-	def dat(s): return '{MKUP}'+s.sym.VL+Ansi.RESET+Move.RIGHT(s._width-2)+'{MKUP}'+s.sym.VL+Ansi.RESET
+	def dat(s): return '{MKUP}'+s.sym.VL+Ansi.RESET+Move.RIGHT(s.size.x-2)+'{MKUP}'+s.sym.VL+Ansi.RESET
 	@property
 	def dats(s): return [*[s.dat]*(s.size.y-2)]
 
 	@property
-	def mid(s): return	[Move.DOWN(l+1)+line for l,line in enumerate(s.dats)]
+	def mid(s): return	[Move.DOWN(1)+Move.LEFT(s.size.x)+line for l,line in enumerate(s.dats)]
+
 
 	@property
-	def bot(s): return Move.DOWN(s.size.y-1)+'{MKUP}'+s.footer+Ansi.RESET
+	def bot(s): return Move.DOWN(1)+Move.LEFT(s.size.x)+'{MKUP}'+s.footer+Ansi.RESET
 	@property
-	def title(s):return s._title
+	def title(s):
+		ret='{MKUP_TITLE}'+s._title+Ansi.RESET
+		if s._len_title==0:
+			ret = ''
+		return ret
 	@title.setter
-	def title(s,text):	s._title=text
+	def title(s,text):
+		s._len_title=len(text)
+		s._title=text
 
 	@property
-	def subtitle(s):return  s._subtitle
+	def subtitle(s):
+		ret ='{MKUP_SUBTITLE}'+s._subtitle+Ansi.RESET
+		if s._len_subtitle==0:
+			ret=''
+		return  ret
 	@subtitle.setter
-	def subtitle(s,text):	s._subtitle=text
+	def subtitle(s,text):
+		s._len_subtitle=len(text)
+		s._subtitle=text
 
 	@property
-	def status(s): return s._status
+	def status(s):
+		ret ='{MKUP_STATUS}'+s._status+Ansi.RESET
+		if s._len_status==0:
+			ret=''
+		return  ret
 	@status.setter
-	def status(s,text): s._status=text
+	def status(s,text):
+		s._len_status = len(text)
+		s._status=text
 
 	@property
 	def header(s):
-		string=s.sym.LTC+s.sym.HL
-		if s._title is not None:
-			string+= s.sym.RBT + s.title
-			if s._subtitle is not None:
-				string+= s.sym.HL + s._subtitle
-			string+= s.sym.LBT
-		string=string[:s.size.x].ljust(s.size.x-1,s.sym.HL)+s.sym.RTC
-		s._width=len(string)
+		lenhead=0
+		tmpstring=s.sym.LTC+(s.sym.HL*(s.size.x))+s.sym.RTC
+		# string=s.sym.LTC+s.sym.HL
+		titles=''
+		if s._len_title!=0:
+			titles+= s.sym.RBT +s.title
+			if s._len_subtitle != 0:
+				titles+='{MKUP}:' + s.subtitle
+				lenhead = s._len_title + s._len_subtitle + 3
+			titles+='{MKUP}'+ s.sym.LBT
+
+
+		string=tmpstring[:2]+titles+'{MKUP}'+tmpstring[lenhead+4:]
+
 		return string
 	@property
 	def footer(s):
-		string=s.sym.HL+s.sym.RBC
-		if s.status is not None:
-			string= s.sym.RBB+s.status + s.sym.LBB +string
-		string=s.sym.LBC+string.rjust(s.size.x-1,s.sym.HL)
-		s._width=len(string)
+		lenfoot=0
+		tmpstring=s.sym.LBC+(s.sym.HL*(s.size.x))+s.sym.RBC
+		foot=''
+		if s._len_status!=0:
+			foot+= s.sym.RT +s.status
+			lenfoot = s._len_status + 4
+			foot+='{MKUP}'+ s.sym.LT
+
+
+		string=tmpstring[:2]+foot+'{MKUP}'+tmpstring[lenfoot+4:]
 		return string
 
 
 	@property
 	def size(s):
-		s._size=s._parent.size
-		if s._size.y < 3:
-			s._size =  Coord(s._size.x,3)
-		if s._size.x < 3 :
-			s._size =  Coord(s._size.x,3)
-		return s._size
+		ret=s._parent.size
+		if s._size is not None:
+			ret=s._size
+		return ret
 	@size.setter
 	def size(s,value):
 		s._size=value
@@ -214,12 +247,3 @@ class Border:
 	def __str__(s):
 		return ''.join([s.top,*s.mid,s.bot])
 
-if __name__ =='__main__':
-	from libTerm import Term
-	brd=Border(term=Term(),symbols=SymbolSet(*'╭╮│─╰╯┬┴├┤┌┐└┘'))
-	brd.title='test'
-	brd.subtitle='ikkel'
-	brd.size=Coord(50,10)
-	brd.location=Coord(5,5)
-	brd.status="demo"
-	print(str(brd).format(MKUP='\x1b[33m'))

@@ -13,32 +13,55 @@ class Context:
 		s._frameid=0
 		s._idcount=0
 		s._focusid=0
-		s.frame=None
-		s.controls=None
+		s._show=False
 		s._location=Coord(1,1)
 		s._size=Coord(1,1)
-		s._show=False
+
+		s.frame=None
+		s._controls=None
+
+		if s._loop is None:
+			s._init_loop()
+		if s._term is None:
+			s._init_term()
+		if s._controls is None:
+			s._init_controls()
+
+	def _init_loop(s):
+		try:
+			loop=asyncio.get_running_loop()
+		except Exception as E:
+			loop=asyncio.new_event_loop()
+		s._loop=loop
+	def _init_term(s):
+		from libTerm import Term
+		s._term=Term()
+
+	def _init_controls(s):
+		from libTerm.modules.class_controls import Controls
+		s._controls=Controls(ctx=s)
 
 	def _mkframeid(s):
-		s._idcount+=1
+		s._idcount += 1
 		return s._idcount
+	@property
+	def loop(s):
+		return s._loop
+	@property
+	def term(s):
+		return s._term
 
-	def enableControls(s,state):
-		if state:
-			from libTerm.modules.class_controls import Controls
-			s.controls=Controls(term=s._term, loop=s._loop)
-		else:
-			s.controls=None
 
 	def addFrame(s,**k):
 		from libTerm.modules.class_frame import Frame
 		fid=s._mkframeid()
-		frm=Frame(s, **k)
+		frm=Frame(ctx=s, **k)
+		print('\x1b[1;50Hframesize:',repr(frm.size))
 		s.__setattr__(k.get('name',f'frm{str(fid).capitalize()}'),frm)
 		s._frames[fid]=frm
 		if s._focusid==0:
 			s.focusFrame(fid)
-		frm.show(True)
+		frm.show=True
 		return frm
 
 	def focusFrame(s,frameid):

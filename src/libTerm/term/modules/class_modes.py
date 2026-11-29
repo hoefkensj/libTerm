@@ -14,7 +14,7 @@ class TermModes:
 		s.set(mode)
 
 	def modeNormal(s):
-		s.term.cursor.show=True
+		s.term.cursor.show(True)
 		s.term.attr.echo = True
 		s.term.attr.canonical = True
 		s.term.attr.set(s.term.attr.init)
@@ -23,7 +23,7 @@ class TermModes:
 		s.term._mode = s.current
 
 	def modeCtl(s):
-		s.term.cursor.show=False
+		s.term.cursor.show(False)
 		s.term.attr.echo = False
 		s.term.attr.canonical = False
 		s.current=s.Mode.CONTROL

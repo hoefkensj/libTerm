@@ -92,9 +92,9 @@ if __name__ == '__main__':
 		t.mode = t.MODE.NORMAL
 		t.buffer = t.BUFFER.DEFAULT
 	t=Term()
-	t.mode=t.MODE.CONTROL
-	t.buffer = t.BUFFER.ALTERNATE
-	t.ANSI.cls()
+	t.mode=t.Modes.CONTROL
+	t.buffer = t.Buffers.ALTERNATE
+	t.Ansi.cls()
 	atexit.register(ExitProcedure,t)
 	main(t)
 

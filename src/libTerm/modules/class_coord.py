@@ -170,6 +170,19 @@ class Coord(namedtuple('Coord', ['x', 'y'])):
 	def ansi(s):
 		return f'\x1b[{s.y};{s.x}H'
 
+	def getquadrant(s):
+		return s.inquadrants(s, 1,2,3,4).index(True)
+	def inquadrants(s,*n):
+		#21
+		#34
+		quads={
+			1:s.x>=0*s.y>=0,
+			2:s.x<0*s.y>0,
+			3:s.x<0*s.y<0,
+			4:s.x>0*s.y<0
+		}
+		return tuple(quads[q] for q in n if quads[q] is True)
+
 class EditCoord(BaseCoord):
 	__module__ = None
 	__qualname__='Coord'

@@ -8,37 +8,68 @@ from libTerm.components.enums import DrawState
 from libTerm.components.rgbcolor import ColorSet
 from libTerm.components.structs import Border, FixedSet, SymbolSet
 from libTerm import Coord
+from libTerm.glob import IfInitialized
 from libTerm.term import Term
-
+from enum import IntFlag,auto
+class Initialized(IntFlag):
+	init      = 0
+	framebase = 1
+	borders   = auto()
 
 class FrameBase(metaclass=ABCMeta):
-
+	Init=Initialized
+	Ansi=ansi
 	_term= Term()
 
 
-	State=DrawState
+
 	_symset = FixedSet('current','box', 'test', 'default','bold','double', 'erase', 'user')
 	_prop = FixedSet('title', 'subtitle','border')
-	_flags = FixedSet('framestate','drawstate','event')
-	_mkup = FixedSet('active', 'default', 'focus', defaults=[FixedSet('bg', 'fg', 'reset', 'unset')])
-	_border = FixedSet('current','frame', 'erase')
+	_flags = FixedSet('initialized','framestate','drawstate','event')
+	_mkup = FixedSet('active', 'default', 'focus','titles', defaults=[FixedSet('bg', 'fg', 'reset', 'unset')])
+	_border = FixedSet('frame', 'erase','backup')
 	_tpl = FixedSet('mkup',)
+	_str = FixedSet('border')
 
-	_queue = FixedSet('draw')
 
 	def __init__(s,ctx=None,*a, **k):
 		s.name = k.get('name', k.get('frm'))
 		s._ctx= ctx
-		s._location = ...
-		s._size = ...
-
+		s._location = Coord(0,0)
+		s._size = Coord(0,0)
+		s._loop = ...
 		s._flags.event =  FixedSet(
 			'sizeCHanged','locationChanged',	'framestateChanged',
 				'drawstateChanged',defaults=[Event()])
+		s._queue_draw=[]
+		s._queue_event=asyncio.Event()
+		s._flags.initialized=Initialized(0)
 		s._flags.framestate = FixedSet('focus', 'hidden')
 		s._flags.drawstate = DrawState(0)
+		s._symset.default=SymbolSet(*'╭╮│─╰╯┬┴├┤┌┐└┘')
+		s._symset.bold=SymbolSet(*'┏┓┃━┗┛┳┻┣┫┏┓┗┛')
+		s._symset.double=SymbolSet(*'╔╗║═╚╝╦╩╠╣╔╗╚╝')
+		s._symset.erase=SymbolSet(*'              ')
+		s._str.border=FixedSet('backup','current','erase')
+		s._str.border.backup=['']
+		s._str.border.current=''
+		s._drawcount=0
+		s._flags.initialized+=s.Init.framebase
 
+	@property
+	def ctx(s):
+		if s._ctx is None:
+			from libTerm.modules.class_context import Context
+			s._ctx=Context()
+		return s._ctx
+	@ctx.setter
+	def ctx(s,ctx): s._ctx=ctx
 
+	@property
+	def loop(s): return s.ctx.loop
+	@loop.setter
+	def loop(s,aloop):
+		s.ctx.loop=aloop
 	@property
 	@abstractmethod
 	def location(s):...
@@ -53,12 +84,6 @@ class FrameBase(metaclass=ABCMeta):
 	@size.setter
 	@abstractmethod
 	def size(s,value): ...
-	@property
-	@abstractmethod
-	def border(s): ...
-	@border.setter
-	@abstractmethod
-	def border(s,value): ...
 
 # s=FixedSet('test', 'ikkel', 'zzz')
 # s.test='sss'
@@ -93,33 +118,28 @@ class Frame(FrameBase):
 
 	def __init__(s,ctx=None,**k):
 		super().__init__(ctx=ctx,**k)
-		s._symset.default=SymbolSet(*'╭╮│─╰╯┬┴├┤┌┐└┘')
-		s._symset.bold=SymbolSet(*'┏┓┃━┗┛┳┻┣┫┏┓┗┛')
-		s._symset.double=SymbolSet(*'╔╗║═╚╝╦╩╠╣╔╗╚╝')
-		s._symset.erase=SymbolSet()
-		s._queue.draw=[]
+		s._tpl.mkup='{MOD}{{MKUP}}'
+		s._mkup.default = ColorSet(fg=ColorSet.Color(192, 192, 192))
+		s._mkup.active = ColorSet(fg=ColorSet.Color(0, 255,0))
+		s._mkup.focus = ColorSet(fg=ColorSet.Color(0,255,  255))
+		s._mkup.titles = s._tpl.mkup.format(MOD=s.Ansi.BOLD)
+		# s._tpl= FixedSet('frameborder','mkup')
 
-		s._tpl= FixedSet('frameborder','mkup')
-		# s._mkup.DEFAULT=FixedSet('BH', 'FG', 'RESET', 'UNSET')
-		# s._mkup.FOCUS=FixedSet('BH', 'FG', 'RESET', 'UNSET')
-
-		s._border.frame=Border(ctx=ctx,parent=s,symbols=s._symset.default)
-		s._border.erase=Border(ctx=ctx,parent=s,symbols=s._symset.erase)
-		s._border.current=None
+		s._setsize=k.get('size')
 		s._flags.framestate.hidden=False
 		s._flags.framestate.focus=False
 		s.lines={}
 		s.displays={}
 		s.display=None
-		s.location=k.get('location',Coord(1,1))
-		s._setsize=k.get('size')
+
+
+		s._location=k.get('location',Coord(1,1))
+		s._size=k.get('size',Coord(1,1))
+		s._border.frame=Border(ctx=ctx,parent=s,symbols=s._symset.default,**k)
+		s._border.erase=Border(ctx=ctx,parent=s,symbols=s._symset.erase,**k)
+		s._flags.initialized+=s.Init.borders
 		s.size=k.get('size')
 
-		s._tpl.mkup='{MOD}{FG}{BG}'
-
-		s._mkup.default = ColorSet(fg=ColorSet.Color(0, 0, 255))
-		s._mkup.active = ColorSet(fg=ColorSet.Color(0, 255,0))
-		s._mkup.focus = ColorSet(fg=ColorSet.Color(0, 0, 255))
 
 	@property
 	def location(s): return s._location
@@ -128,116 +148,55 @@ class Frame(FrameBase):
 	def location(s,value):
 		if (coord:=Coord(value)) != s._location:
 			s._location=coord
-			s._border.frame.location=s._location
-		for disp in s.displays:
-			s.displays[disp].location=s._location
+			s._fulldraw()
 	@property
 	def size(s):
 		if s._size is None:
 			s._size=s._term.size.xy
-		if s._size.y < 3:
-			s._size =  Coord(s._size.x,3)
-		if s._size.x < 3:
-			s._size = Coord( 3,s._size.y)
-		if s.location.x+s._size.x > s._term.size.xy.x:
-			x=(s.location.x + s._size.x)-s._term.size.xy.x
-			s._size=Coord(x,s._size.y)
-		if s.location.y + s._size.y > s._term.size.xy.y:
-			y = (s.location.y + s._size.y) - s._term.size.xy.y
-			s._size = Coord(s._size.x, y)
-
-
 		return s._size
 
 	@size.setter
 	def size(s,value):
-		s._size=value
-		s._queue.draw+=[s._border.erase]
-		for disp in s.displays:
-			s.displays[disp].size=s._size-Coord(2,2)
+		if isinstance(value,Coord):
+			loc=s.location
+			term=s.ctx.term.size.xy
+			boundcheck=term-(loc+s._size)
+			if any(quads:=boundcheck.inquadrants(2,3,4)):
+				quad=boundcheck.getquadrant()
+				value=(
+						((quad==2)*Coord(x=(term.x-loc.x-1),y=value.y))+
+						((quad==3)*Coord(x=(term.x-loc.x-1),y=(term.y-loc.y-1)))+
+						((quad==4)*Coord(x=value.x,y=(term.y-loc.y-1)))
+				)
 
+		if value.x>500 or value.y>500:
+			breakpoint()
+		if (coord:=Coord(value)) != s._size:
+			s._size=coord
+			# print('\x1b[31;50Hframesize/value:', repr(s._size),repr(value))
+			s._fulldraw()
 
-	def _resize_border(s):
-		erase_old=str(s._border.erase)
-		s._border.erase.size=s.size
-		s._border.frame.size=s.size
-		border_new=str(s._border.frame)
-		return erase_old.format(MKUP=s.mkup)+border_new.format(MKUP=s.mkup)
+	def _fulldraw(s):
+		s.drawqueue=s.border()
 
 	@property
-	def border(s):
-		if s._border.current is None:
-			s._border=s._border.frame
-
-		return s._border.current
-	def _build(s):
-		for l,line in enumerate(s.size.y):
-			LL=s._symset.current.VL
-			RR=s._symset.current.VL
-			if l==0:
-				LL=s._symset.current.TLC
-				RR=s._symset.current.TRC
-			if l==s.size.y-1:
-				LL=s._symset.current.BLC
-				RR=s._symset.current.BRC
-
-			XYL=Coord(s.location.y+l,s.location.x)
-			XR=Coord(s.location.y+l,s.location.x+s.size.x)
-			s._lst.frameborder+=[s._tpl.frameborder.format(XYL=XYL,XR=XR,MKUP=s.mkup,L=LL,R=RR,RESET=ansi.RESET)]
-	def _erase(s):
-		opts=s._flags['MKUP']['ACTIVE']
-		locx=s.location.x
-		locy=s.location.y
-		s._lst['erase'][1] =s._tpl['CLEAR'][1].format(XY=s.location, **opts)
-		j=0
-		for i in range(2,s.size.y-1):
-			XYL=s.location + Coord(0, i - 1)
-			XYR=s.location + Coord(s.size.x-1,i-1)
-			p1=s._tpl['CLEAR'][2].format(XYL=XYL, **opts)
-			p2=s._tpl['CLEAR'][3].format(XYR=XYR, **opts)
-			s._lst['erase'][i]=(p1 + p2)
-			j=i
-		s._lst['erase'][j + 1] = s._tpl['CLEAR'][4].format(XY=s.location + Coord(0, j), **opts)
-		s.frame=''.join(s._lst['erase'].values())
-		s._str['erase']= ''.join(s._lst['erase'].values())
-	def _test(s):
-		opts=s._flags['MKUP']['ACTIVE']
-		locx=s.location.x
-		locy=s.location.y
-		s._lst['test'][1] =s._tpl['TEST'][1].format(XY=s.location, **opts)
-		j=0
-		for i in range(2,s.size.y-1):
-			XYL=s.location + Coord(0, i - 1)
-			XYR=s.location + Coord(s.size.x-1,i-1)
-			p1=s._tpl['TEST'][2].format(XYL=XYL, **opts)
-			p2=s._tpl['TEST'][3].format(XYR=XYR, **opts)
-			s._lst['test'][i]=(p1 + p2)
-			j=i
-		s._lst['test'][j + 1] = s._tpl['TEST'][4].format(XY=s.location + Coord(0, j), **opts)
-		s.frame=''.join(s._lst['test'].values())
-		s._str['test']= ''.join(s._lst['test'].values())
+	def drawqueue(s):
+		while s._queue_draw:
+			yield s._queue_draw.pop(0)
+	@drawqueue.setter
+	def drawqueue(s,item):
+		s._queue_draw+=[item]
+		s._queue_event.set()
 
 
 
-
-	def _eraseFrame(s):
-		print(s._str['test'], end='', flush=True)
-	def _testFrame(s):
-		print(s._str['test'], end='', flush=True)
-
-	def _makeTitle(s):
-		nosep=''
-		if isinstance(s.name,str):
-			noprefix=s.name.lstrip('frm')
-			nosep=noprefix.lstrip('_')
-		return nosep
 	@property
-	def focus(s):
-		return s._flags.framestate.focus
+	def focus(s):	return s._flags.framestate.focus
 	@focus.setter
 	def focus(s,val):
+		s._fulldraw()
 		s._flags.framestate.focus=val
-		s.draw()
+
 	@property
 	def mkup(s):
 		s._mkup.active=s._mkup.default
@@ -245,54 +204,36 @@ class Frame(FrameBase):
 			s._mkup.active=s._mkup.focus
 		if s._flags.framestate.active:
 			s._mkup.active=s._mkup.active
-		return s._mkup.active.ansi
-
+		mkup={'MKUP':s._mkup.active.ansi,
+			  'MKUP_TITLE':s._mkup.titles,
+				  'MKUP_SUBTITLE':s._mkup.titles,
+		'MKUP_STATUS':s._mkup.titles,
+			  }
+		return {k:mkup.get(k).format(**mkup) for k in mkup}
+	@property
+	def show(s):
+		return not s._flags.hidden
+	@show.setter
 	def show(s,val=True):
-		s._hidden=not val
-		for disp in s.displays:
-			s.displays[disp].show(val)
-		s._state=2
-		s.draw()
+		s._flags.framestate.hidden=not val
+		s._fulldraw()
+	async def asyncdraw(s):
+		while True:
+			while s.drawqueue:
+				await s._queue_event.wait()
+				s._queue_event.clear()
+				s.draw()
 
-
-	async def adraw(s):
-		if 	s._flags['asyncdraw'].is_set():
-			await s._flags['asyncdone'].wait()
-			s._flags['asyncdone'].eraseframe()
-			return
-	def drawqueue(s):
-		loop=asyncio.get_running_loop()
-
-	def checkflag(s,flag):
-		if flag == s.State.INIT:
-			s._flags.drawstate-=s.State.INIT
 
 	def draw(s):
-		for item in s._queue.draw:
-			print(item,end='',flush=True)
-		for disp in s.displays:
-			s.displays[disp].draw()
+		printstring=''
+		s._drawcount+=1
+		for i,item in enumerate(s.drawqueue):
+			print(f'\x1b[1;1H{i}\x1b[1;200Hfames:;{s._drawcount}')
+			string=item.format(XY=s.location.ansi, **s.mkup)
+			printstring+='{XY}{STR}'.format(XY=s.location.ansi,STR=string,**s.mkup)
+		print(printstring.format(**s.mkup), end='', flush=True)
 
-
-
-
-
-
-
-		# if s._state==0:
-		#
-		# elif s._state==1:
-		# 	s._eraseFrame()
-		# 	s._makeFrame()
-		# elif s._state==2:
-		# 	s._wipeFrame()
-		# 	s._makeFrame()
-		# if not s._hidden:
-		# 	for disp in s.displays:
-		# 		s.displays[disp].state=s._state
-		# 		s.displays[disp].draw()
-		# 	s._drawFrame()
-		# 	s._state=3
 
 	def addDisplay(s,name,disp,select=True):
 		did=len(s.displays)+1
@@ -300,60 +241,38 @@ class Frame(FrameBase):
 		s.selectDisplay(did)
 		return s.displays[did]
 	def addMenu(s,menu,**opts):
-		# fg = Color(0, 196, 196)
-		# mycolors = ColorSet(fg=fg)
 		did=len(s.displays) + 1
 		s.displays[did]=menu(s, **opts)
 		s.selectDisplay(did)
+
 	def selectDisplay(s,n=1):
 		s.display=s.displays.get(n)
 
 	def print(s,line):
 		s.display.print(line)
+
 	def printto(s,display,line):
 		s.displays[display].print(line)
 
 	def move(s,location):
-		s._flags['drawstate']^=s.State.WIPE
 		s.location=s.location+location
-		s.draw()
-
 	def h_resize(s,val):
-		s._flags['drawstate']^=s.State.WIPE
 		s.size=Coord(s.size.x+val,s.size.y)
-		s.draw()
-
 	def v_resize(s,val):
-		s._flags['drawstate']^=s.State.WIPE
-		s.size = Coord(s.size.x, s.size.y + val)
-		s.draw()
+		s.size = Coord(s._size.x, s._size.y + val)
 
+	def border(s):
+		# ret=s._str.border.backup or ''
+		backup=s._str.border.backup.pop(0)
+		s._str.border.backup=[]
+		s._str.border.backup+=[str(s.location.ansi)+str(s._border.erase)]
+		s._str.border.current=str(s.location.ansi)+str(s._border.frame).format(**s.mkup)
 
+		return backup+s._str.border.current
 
 class FrameSet:
 
 	def newFrame(s,term=None,name=None,location=Coord(1,1),size=Coord(80,5),display=None,linenrs=True,border=True):
 		framename='frm_'+name.lstrip('frm_')
 		s.__setattr__(framename,Frame())
-
-
-
-if __name__=='__main__':
-	from libTerm.modules.class_context import Context
-	ctx=Context()
-	ctx.addFrame(name='frm_First',
-					  location=Coord(10,10),
-					  size=Coord(Term().size.xy.x//2 or 80,Term().size.xy.y//2 or 10),
-					  )
-	# ctx.addFrame(name='frm_Second',
-	# 				  location=Coord(20,10),
-	# 				  size=Coord(15 ,10),
-	# 				  )
-
-	# from time import sleep
-	# i=0
-	# while i <20:
-	# 	i+=1
-	# 	sleep(0.2)
-	# 	ctx.frame.h_resize(-1)
 
