@@ -146,6 +146,17 @@ class Frame(FrameBase):
 
 	@location.setter
 	def location(s,value):
+		if isinstance(value,Coord):
+			loc=s.location
+			term=s.ctx.term.size.xy
+			boundcheck=term-(loc+s._size)
+			if any(quads:=boundcheck.inquadrants(2,3,4)):
+				quad=boundcheck.getquadrant()
+				value=(
+						((quad==2)*Coord(x=(term.x-loc.x-1),y=value.y))+
+						((quad==3)*Coord(x=(term.x-loc.x-1),y=(term.y-loc.y-1)))+
+						((quad==4)*Coord(x=value.x,y=(term.y-loc.y-1)))
+				)
 		if (coord:=Coord(value)) != s._location:
 			s._location=coord
 			s._fulldraw()
@@ -168,9 +179,6 @@ class Frame(FrameBase):
 						((quad==3)*Coord(x=(term.x-loc.x-1),y=(term.y-loc.y-1)))+
 						((quad==4)*Coord(x=value.x,y=(term.y-loc.y-1)))
 				)
-
-		if value.x>500 or value.y>500:
-			breakpoint()
 		if (coord:=Coord(value)) != s._size:
 			s._size=coord
 			# print('\x1b[31;50Hframesize/value:', repr(s._size),repr(value))
@@ -178,6 +186,9 @@ class Frame(FrameBase):
 
 	def _fulldraw(s):
 		s.drawqueue=s.border()
+
+		for d in s.displays:
+			s.displays[d].draw()
 
 	@property
 	def drawqueue(s):

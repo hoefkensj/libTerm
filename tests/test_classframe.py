@@ -7,7 +7,7 @@ async def resizer(ctx):
 	while i <200:
 		i+=1
 		await asyncio.sleep(0)
-		ctx.frm_First.h_resize(+1)
+		ctx.frm_First.h_resize(+5)
 
 async def Flasher(ctx):
 	i = 0
@@ -37,6 +37,9 @@ if __name__=='__main__':
 				 	status=''
 					  )
 	ctx.frame.focus=False
+	from libTerm.modules.class_display import LineDisplay
+	did=ctx.frame.addDisplay(name='line',disp=LineDisplay,)
+	ctx.frame.print('test')
 	# ctx.frame.draw()
 	loop=ctx.loop
 

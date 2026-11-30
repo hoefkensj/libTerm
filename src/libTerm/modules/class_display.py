@@ -4,9 +4,9 @@ from abc import ABCMeta
 
 from libTerm.components.enums import DrawState, Move
 from libTerm.components.rgbcolor import ColorSet, RGBColor as Color
+from libTerm.components.structs import FixedSet
 from libTerm.components.tools import Cascade
-from libTerm.modules.class_coord import Coord
-from libTerm.term import Term
+from libTerm import Term,Coord,Ansi
 
 
 # class LineDisplay:
@@ -203,9 +203,24 @@ default_markup.lnr.selected=Markup('selected')
 default_markup.lnr.selected.colors=ColorSet(fg=Color(160,160,160),bg=Color(64,192,64))
 default_markup.lnr.selected.mkup=''
 
+from enum import IntFlag,auto
+class Initialized(IntFlag):
+	init      = 0
+	framebase = 1
+	borders   = auto()
 
 class DisplayBase(metaclass=ABCMeta):
 	STATE=DrawState
+	Init=Initialized
+	Ansi=Ansi
+	_term= Term()
+
+	_prop = FixedSet('title', 'subtitle','border')
+	_flags = FixedSet('initialized','framestate','drawstate','event')
+	_mkup = FixedSet('active', 'default', 'focus','titles', defaults=[FixedSet('bg', 'fg', 'reset', 'unset')])
+	_border = FixedSet('frame', 'erase','backup')
+	_tpl = FixedSet('mkup',)
+	_str = FixedSet('border')
 	def __init__(s, ctx=None, parent=None,*a, **k):
 		s.ctx=ctx
 		s.parent=parent
@@ -216,6 +231,9 @@ class DisplayBase(metaclass=ABCMeta):
 					   lambda:s.parent._term,
 					   lambda:Term()
 		)
+		s._queue_draw=[]
+		s._queue_event=asyncio.Event()
+		s._flags.initialized=Initialized(0)
 		s.name=k.get('name',k.get('id'))
 		s.opts={}
 		s.opts['numbers']=True
@@ -293,7 +311,19 @@ class DisplayBase(metaclass=ABCMeta):
 		s.drawflag= draw.WIPE | draw.REBUILD | draw.DRAW
 		print('\x1b[1;120H'+repr(s.drawflag),end='',flush=True)
 		s.draw()
-
+	@property
+	def mkup(s):
+		s._mkup.active=s._mkup.default
+		if s._flags.framestate.focus:
+			s._mkup.active=s._mkup.focus
+		if s._flags.framestate.active:
+			s._mkup.active=s._mkup.active
+		mkup={'MKUP':s._mkup.active.ansi,
+			  'MKUP_TITLE':s._mkup.titles,
+				  'MKUP_SUBTITLE':s._mkup.titles,
+		'MKUP_STATUS':s._mkup.titles,
+			  }
+		return {k:mkup.get(k).format(**mkup) for k in mkup}
 
 class LineDisplay(DisplayBase):
 	"""
@@ -316,7 +346,7 @@ class LineDisplay(DisplayBase):
 		s._buffers['print']={}
 		s._buffers['line']={}
 		s._buffers['clear']={}
-		s.mkup=default_markup
+		s._mkup=default_markup
 		s._templates['default']['LINE']={}
 		s._templates['default']['LINE']['LOC']='{XY}'
 		s._templates['default']['LINE']['CTRL']='{MODS}'
@@ -538,53 +568,19 @@ class LineDisplay(DisplayBase):
 		for idx in s._buffers['clear']:
 			print(s._buffers['clear'][idx], end='', flush=True)
 
+	@property
+	def drawqueue(s):
+		while s._queue_draw:
+			yield s._queue_draw.pop(0)
+	@drawqueue.setter
+	def drawqueue(s,item):
+		s._queue_draw+=[item]
+		s._queue_event.set()
+
 	def draw(s):
-		draw=s.STATE
-		def pstate():
-			print('\x1b[1;120H' + repr(s.drawflag), end='', flush=True)
+		printstring = ''
 
-		def forcedraw():
-			if draw.DRAW not in s.drawflag:
-				s.drawflag=draw.DRAW
-
-		if draw.START in s.drawflag:
-			s.drawflag = draw.INIT
-
-		if draw.INIT in s.drawflag:
-			s._build()
-			s.clearflag(draw.INIT)
-			s.setflag(draw.DEFAULT)
-			pstate()
-			forcedraw()
-
-		if draw.DEFAULT in s.drawflag:
-			if draw.WIPE in s.drawflag:
-				s.drawflag = draw.WIPE
-				pstate()
-				s.wipelines()
-
-			if draw.CLEAR in s.drawflag:
-				pstate()
-				s.drawflag = draw.CLEAR
-
-			if draw.UPDATE in s.drawflag:
-				s.drawflag = draw.UPDATE
-				pstate()
-				s.update_buffers()
-				forcedraw()
-
-			if draw.BUILD in s.drawflag:
-				s.drawflag = draw.BUILD
-				pstate()
-			if draw.REBUILD in s.drawflag:
-				s.drawflag = draw.REBUILD
-				pstate()
-
-			if draw.DRAW in s.drawflag:
-				pstate()
-				s.drawflag = draw.DRAW
-				if not s.opts['hidden']:
-					for idx in s._buffers['print']:
-						print(''.join(s._buffers['print'][idx]),end='',flush=True)
-
-
+		for i, item in enumerate(s.drawqueue):
+			string = item.format(XY=s.location.ansi, **s.mkup)
+			printstring += '{XY}{STR}'.format(XY=s.location.ansi, STR=string, **s.mkup)
+		print(printstring.format(**s.mkup), end='', flush=True)

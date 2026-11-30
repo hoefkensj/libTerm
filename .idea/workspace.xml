@@ -5,18 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bc73ff2f-338a-4651-a389-91491c2041b6" name="Changes" comment="added tests , prolly not that usefull as its only testing if stuff exists , and written by copilot">
-      <change afterPath="$PROJECT_DIR$/tests/test_classframe.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/tests/test_modules.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/components/structs.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/components/structs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/examples/ex_arrowkeys.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/examples/ex_arrowkeys.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/glob.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/glob.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_context.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_context.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_coord.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_coord.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_display.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_display.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_frame.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_frame.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/term/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/term/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/libTerm/term/modules/class_modes.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/term/modules/class_modes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tests/test_classframe.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_classframe.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -717,11 +709,6 @@
           <url>file://$PROJECT_DIR$/src/libTerm/modules/class_menu.py</url>
           <line>614</line>
           <option name="timeStamp" value="75" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/src/libTerm/modules/class_display.py</url>
-          <line>559</line>
-          <option name="timeStamp" value="80" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>
