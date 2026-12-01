@@ -124,6 +124,16 @@ class FixedSet(dict):
 			super().__setitem__(key,value)
 		else:
 			raise AttributeError
+	def formatdict(s):
+		fd={}
+		for key in s.keys():
+			if isinstance(getattr(s,key),FixedSet):
+				kv=getattr(s,key).formatdict()
+			else:
+				kv={key.upper():getattr(s,key)}
+		fd={**fd,**kv}
+		return fd
+
 
 
 class Border:

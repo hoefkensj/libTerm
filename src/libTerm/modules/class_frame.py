@@ -37,24 +37,28 @@ class FrameBase(metaclass=ABCMeta):
 		s._ctx= ctx
 		s._location = Coord(0,0)
 		s._size = Coord(0,0)
-		s._loop = ...
-		s._flags.event =  FixedSet(
-			'sizeCHanged','locationChanged',	'framestateChanged',
-				'drawstateChanged',defaults=[Event()])
+
 		s._queue_draw=[]
 		s._queue_event=asyncio.Event()
+
+		s._flags.event = FixedSet('sizeCHanged', 'locationChanged', 'framestateChanged', 'drawstateChanged', defaults=[asyncio.Event()])
 		s._flags.initialized=Initialized(0)
 		s._flags.framestate = FixedSet('focus', 'hidden')
 		s._flags.drawstate = DrawState(0)
+
 		s._symset.default=SymbolSet(*'╭╮│─╰╯┬┴├┤┌┐└┘')
 		s._symset.bold=SymbolSet(*'┏┓┃━┗┛┳┻┣┫┏┓┗┛')
 		s._symset.double=SymbolSet(*'╔╗║═╚╝╦╩╠╣╔╗╚╝')
 		s._symset.erase=SymbolSet(*'              ')
+
 		s._str.border=FixedSet('backup','current','erase')
 		s._str.border.backup=['']
 		s._str.border.current=''
 		s._drawcount=0
 		s._flags.initialized+=s.Init.framebase
+
+		s.lines = {}
+		s.displays = {}
 
 	@property
 	def ctx(s):
@@ -70,6 +74,7 @@ class FrameBase(metaclass=ABCMeta):
 	@loop.setter
 	def loop(s,aloop):
 		s.ctx.loop=aloop
+
 	@property
 	@abstractmethod
 	def location(s):...
@@ -118,6 +123,13 @@ class Frame(FrameBase):
 
 	def __init__(s,ctx=None,**k):
 		super().__init__(ctx=ctx,**k)
+		s._title=k.get('title')
+		s._subtitle=k.get('subtitle')
+		s._status=k.get('status')
+
+
+
+
 		s._tpl.mkup='{MOD}{{MKUP}}'
 		s._mkup.default = ColorSet(fg=ColorSet.Color(192, 192, 192))
 		s._mkup.active = ColorSet(fg=ColorSet.Color(0, 255,0))
@@ -125,9 +137,9 @@ class Frame(FrameBase):
 		s._mkup.titles = s._tpl.mkup.format(MOD=s.Ansi.BOLD)
 		# s._tpl= FixedSet('frameborder','mkup')
 
-		s._setsize=k.get('size')
 		s._flags.framestate.hidden=False
 		s._flags.framestate.focus=False
+
 		s.lines={}
 		s.displays={}
 		s.display=None
@@ -135,10 +147,12 @@ class Frame(FrameBase):
 
 		s._location=k.get('location',Coord(1,1))
 		s._size=k.get('size',Coord(1,1))
+
+
 		s._border.frame=Border(ctx=ctx,parent=s,symbols=s._symset.default,**k)
 		s._border.erase=Border(ctx=ctx,parent=s,symbols=s._symset.erase,**k)
 		s._flags.initialized+=s.Init.borders
-		s.size=k.get('size')
+
 
 
 	@property
@@ -146,20 +160,19 @@ class Frame(FrameBase):
 
 	@location.setter
 	def location(s,value):
-		if isinstance(value,Coord):
-			loc=s.location
-			term=s.ctx.term.size.xy
-			boundcheck=term-(loc+s._size)
-			if any(quads:=boundcheck.inquadrants(2,3,4)):
-				quad=boundcheck.getquadrant()
-				value=(
-						((quad==2)*Coord(x=(term.x-loc.x-1),y=value.y))+
-						((quad==3)*Coord(x=(term.x-loc.x-1),y=(term.y-loc.y-1)))+
-						((quad==4)*Coord(x=value.x,y=(term.y-loc.y-1)))
-				)
-		if (coord:=Coord(value)) != s._location:
-			s._location=coord
-			s._fulldraw()
+		if isinstance(value, Coord):
+			boundcheck = s.ctx.term.size.xy - (value+s.size )
+			check = boundcheck.getquadrant()
+			if check in [2,3]:
+				s.size =Coord(s.ctx.term.size.xy.x - value.x,s._size.y)
+			if check in [3,4]:
+				s.size = Coord(s._size.x,s.ctx.term.size.xy.y - value.y)
+
+			if s._location != value:
+				s._location = value
+				s._flags.event.locationChanged.set()
+				s._fulldraw()
+
 	@property
 	def size(s):
 		if s._size is None:
@@ -169,20 +182,19 @@ class Frame(FrameBase):
 	@size.setter
 	def size(s,value):
 		if isinstance(value,Coord):
-			loc=s.location
-			term=s.ctx.term.size.xy
-			boundcheck=term-(loc+s._size)
-			if any(quads:=boundcheck.inquadrants(2,3,4)):
-				quad=boundcheck.getquadrant()
-				value=(
-						((quad==2)*Coord(x=(term.x-loc.x-1),y=value.y))+
-						((quad==3)*Coord(x=(term.x-loc.x-1),y=(term.y-loc.y-1)))+
-						((quad==4)*Coord(x=value.x,y=(term.y-loc.y-1)))
-				)
-		if (coord:=Coord(value)) != s._size:
-			s._size=coord
-			# print('\x1b[31;50Hframesize/value:', repr(s._size),repr(value))
-			s._fulldraw()
+			boundcheck = s.ctx.term.size.xy - (s.location + value)
+			check = boundcheck.getquadrant()
+			if check == 2 :
+				value=Coord((s.ctx.term.size.xy-s.location).x,value.y)
+			if check == 4 :
+				value = Coord(value.x,(s.ctx.term.size.xy - s.location).y)
+
+			if s._size != value and  check != 3:
+				s._size=value
+				s._fulldraw()
+				s._flags.event.locationChanged.set()
+
+
 
 	def _fulldraw(s):
 		s.drawqueue=s.border()
@@ -205,8 +217,8 @@ class Frame(FrameBase):
 	def focus(s):	return s._flags.framestate.focus
 	@focus.setter
 	def focus(s,val):
-		s._fulldraw()
 		s._flags.framestate.focus=val
+		s._fulldraw()
 
 	@property
 	def mkup(s):
@@ -240,7 +252,6 @@ class Frame(FrameBase):
 		printstring=''
 		s._drawcount+=1
 		for i,item in enumerate(s.drawqueue):
-			print(f'\x1b[1;1H{i}\x1b[1;200Hfames:;{s._drawcount}')
 			string=item.format(XY=s.location.ansi, **s.mkup)
 			printstring+='{XY}{STR}'.format(XY=s.location.ansi,STR=string,**s.mkup)
 		print(printstring.format(**s.mkup), end='', flush=True)
@@ -251,10 +262,6 @@ class Frame(FrameBase):
 		s.displays[did]=disp(ctx=s._ctx, parent=s, name=name)
 		s.selectDisplay(did)
 		return s.displays[did]
-	def addMenu(s,menu,**opts):
-		did=len(s.displays) + 1
-		s.displays[did]=menu(s, **opts)
-		s.selectDisplay(did)
 
 	def selectDisplay(s,n=1):
 		s.display=s.displays.get(n)
@@ -267,6 +274,10 @@ class Frame(FrameBase):
 
 	def move(s,location):
 		s.location=s.location+location
+
+
+	def resize(s,coord):
+		s.size+=coord
 	def h_resize(s,val):
 		s.size=Coord(s.size.x+val,s.size.y)
 	def v_resize(s,val):
@@ -276,7 +287,7 @@ class Frame(FrameBase):
 		# ret=s._str.border.backup or ''
 		backup=s._str.border.backup.pop(0)
 		s._str.border.backup=[]
-		s._str.border.backup+=[str(s.location.ansi)+str(s._border.erase)]
+		s._str.border.backup+=[str(s.location.ansi)+str(s._border.erase).replace(s._title,' '*len(s._title)).replace(s._subtitle,' '*len(s._subtitle)).replace(s._status,' '*len(s._status)).replace(':',' ')]
 		s._str.border.current=str(s.location.ansi)+str(s._border.frame).format(**s.mkup)
 
 		return backup+s._str.border.current

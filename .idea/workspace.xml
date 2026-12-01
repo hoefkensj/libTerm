@@ -5,7 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bc73ff2f-338a-4651-a389-91491c2041b6" name="Changes" comment="added tests , prolly not that usefull as its only testing if stuff exists , and written by copilot">
+      <change afterPath="$PROJECT_DIR$/tests/test_coord.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_context.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_context.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_controls.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_controls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_coord.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_coord.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_display.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_display.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/libTerm/modules/class_frame.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/libTerm/modules/class_frame.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tests/test_classframe.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/test_classframe.py" afterDir="false" />
@@ -118,90 +122,92 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python tests.Python tests for ex_snake1.test_cursor.executor": "Run",
-    "Python tests.Python tests for test_cursor.TestCursor.executor": "Run",
-    "Python tests.Python tests for test_cursor.TestCursor.test_ansi_enum_repr.executor": "Run",
-    "Python tests.Python tests for test_cursor.TestCursor.test_cursor.executor": "Run",
-    "Python tests.Python tests for test_posix_term.TestPosixTerm.executor": "Run",
-    "Python tests.Python tests for test_posix_term.TestPosixTerm.test_cursor.executor": "Run",
-    "Python tests.Python tests for test_posix_term.TestPosixTerm.test_cursor2.executor": "Run",
-    "Python tests.Python tests for test_selector.TestSelector.executor": "Run",
-    "Python tests.Python tests for test_selector.TestSelector.test_base.executor": "Run",
-    "Python tests.Python tests for test_selector.TestSelector.test_step.executor": "Run",
-    "Python tests.Python tests for test_selector.TestSelector.test_zeroone.executor": "Run",
-    "Python tests.Python tests for test_snake1.test_cursor.executor": "Run",
-    "Python tests.Python tests for test_store.TestStore.executor": "Debug",
-    "Python tests.Python tests in ex3.py.executor": "Run",
-    "Python tests.Python tests in test_cursor.py.executor": "Run",
-    "Python tests.Python tests in test_posix_term.py.executor": "Run",
-    "Python tests.Python tests in test_selector.py.executor": "Run",
-    "Python tests.Python tests in test_store.py.executor": "Run",
-    "Python tests.Python tests in tests.executor": "Run",
-    "Python.__init__ (1).executor": "Run",
-    "Python.__init__.executor": "Run",
-    "Python.__main__.executor": "Run",
-    "Python.base.executor": "Run",
-    "Python.class_block.executor": "Run",
-    "Python.class_colors.executor": "Run",
-    "Python.class_context.executor": "Debug",
-    "Python.class_controls.executor": "Run",
-    "Python.class_coord.executor": "Run",
-    "Python.class_cursor.executor": "Run",
-    "Python.class_frame (1).executor": "Run",
-    "Python.class_frame.executor": "Run",
-    "Python.class_menu (1).executor": "Run",
-    "Python.class_menu.executor": "Run",
-    "Python.cursor.executor": "Run",
-    "Python.enums.executor": "Run",
-    "Python.ex3.executor": "Run",
-    "Python.ex_arrowkeys.executor": "Run",
-    "Python.ex_autosnake.executor": "Run",
-    "Python.ex_basic.executor": "Run",
-    "Python.ex_buffers.executor": "Run",
-    "Python.ex_colors (1).executor": "Run",
-    "Python.ex_colors.executor": "Run",
-    "Python.ex_context.executor": "Run",
-    "Python.ex_echo.executor": "Run",
-    "Python.ex_frame_nested_linedisp.executor": "Run",
-    "Python.ex_manualsnake.executor": "Debug",
-    "Python.ex_menu_caesar.executor": "Run",
-    "Python.ex_menu_grid_big.executor": "Run",
-    "Python.ex_menu_grid_simple.executor": "Run",
-    "Python.ex_menu_list_simple.executor": "Run",
-    "Python.ex_printkeys.executor": "Debug",
-    "Python.ex_simplegrid.executor": "Run",
-    "Python.ex_simplemenu.executor": "Run",
-    "Python.ex_snake1.executor": "Run",
-    "Python.ex_snake_automatic.executor": "Run",
-    "Python.ex_snake_manual.executor": "Run",
-    "Python.example.executor": "Run",
-    "Python.glob.executor": "Run",
-    "Python.input.executor": "Run",
-    "Python.posix.executor": "Run",
-    "Python.python -m build.executor": "Run",
-    "Python.python -m twine upload dist/*.executor": "Run",
-    "Python.scratch_37.executor": "Run",
-    "Python.scratch_54.executor": "Run",
-    "Python.scratch_56.executor": "Run",
-    "Python.structs.executor": "Run",
-    "Python.test.executor": "Run",
-    "Python.test_classframe.executor": "Run",
-    "Python.test_modules.executor": "Run",
-    "Python.types.executor": "Run",
-    "Python.virt.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "copilot.chat.legacySessionMetadata.migrated": "true",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "/users/jeroen/AI/workspace/Projects/pybrailleosd",
-    "settings.editor.selected.configurable": "Csv.Editor.Settings"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python tests.Python tests for ex_snake1.test_cursor.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_cursor.TestCursor.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_cursor.TestCursor.test_ansi_enum_repr.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_cursor.TestCursor.test_cursor.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_posix_term.TestPosixTerm.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_posix_term.TestPosixTerm.test_cursor.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_posix_term.TestPosixTerm.test_cursor2.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_selector.TestSelector.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_selector.TestSelector.test_base.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_selector.TestSelector.test_step.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_selector.TestSelector.test_zeroone.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_snake1.test_cursor.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests for test_store.TestStore.executor&quot;: &quot;Debug&quot;,
+    &quot;Python tests.Python tests in ex3.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_cursor.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_posix_term.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_selector.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in test_store.py.executor&quot;: &quot;Run&quot;,
+    &quot;Python tests.Python tests in tests.executor&quot;: &quot;Run&quot;,
+    &quot;Python.__init__ (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.__init__.executor&quot;: &quot;Run&quot;,
+    &quot;Python.__main__.executor&quot;: &quot;Run&quot;,
+    &quot;Python.base.executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_block.executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_colors.executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_context.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.class_controls.executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_coord.executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_cursor.executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_display.executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_frame (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_frame.executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_menu (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.class_menu.executor&quot;: &quot;Run&quot;,
+    &quot;Python.cursor.executor&quot;: &quot;Run&quot;,
+    &quot;Python.enums.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex3.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_arrowkeys.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_autosnake.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_basic.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_buffers.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_colors (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_colors.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_context.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_echo.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_frame_nested_linedisp.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_manualsnake.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.ex_menu_caesar.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_menu_grid_big.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_menu_grid_simple.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_menu_list_simple.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_printkeys.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.ex_simplegrid.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_simplemenu.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_snake1.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_snake_automatic.executor&quot;: &quot;Run&quot;,
+    &quot;Python.ex_snake_manual.executor&quot;: &quot;Run&quot;,
+    &quot;Python.example.executor&quot;: &quot;Run&quot;,
+    &quot;Python.glob.executor&quot;: &quot;Run&quot;,
+    &quot;Python.input.executor&quot;: &quot;Run&quot;,
+    &quot;Python.posix.executor&quot;: &quot;Run&quot;,
+    &quot;Python.python -m build.executor&quot;: &quot;Run&quot;,
+    &quot;Python.python -m twine upload dist/*.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scratch_37.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scratch_54.executor&quot;: &quot;Run&quot;,
+    &quot;Python.scratch_56.executor&quot;: &quot;Run&quot;,
+    &quot;Python.structs.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_classframe.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_coord.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_modules.executor&quot;: &quot;Run&quot;,
+    &quot;Python.types.executor&quot;: &quot;Run&quot;,
+    &quot;Python.virt.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/users/jeroen/AI/workspace/Projects/pybrailleosd&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;Csv.Editor.Settings&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/Examples" />
@@ -256,6 +262,28 @@
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="true" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="class_display" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="libTerm" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/libTerm/modules" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/libTerm/modules/class_display.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
       <option name="MODULE_MODE" value="false" />
       <option name="REDIRECT_INPUT" value="false" />
       <option name="INPUT_FILE" value="" />
@@ -371,28 +399,6 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="ex_frame_nested_linedisp" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="libTerm" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/libTerm/examples" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/libTerm/examples/ex_frame_nested_linedisp.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="true" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
     <configuration name="example" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <module name="libTerm" />
       <option name="ENV_FILES" value="" />
@@ -437,28 +443,6 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="structs" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="libTerm" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/src/libTerm/components" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/src/libTerm/components/structs.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="true" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
     <configuration name="test_classframe" type="PythonConfigurationType" factoryName="Python" singleton="false" temporary="true" nameIsGenerated="true">
       <module name="libTerm" />
       <option name="ENV_FILES" value="" />
@@ -476,6 +460,28 @@
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="true" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
+    <configuration name="test_coord" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="libTerm" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/tests" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/tests/test_coord.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
       <option name="MODULE_MODE" value="false" />
       <option name="REDIRECT_INPUT" value="false" />
       <option name="INPUT_FILE" value="" />
@@ -512,19 +518,19 @@
       <item itemvalue="Python.example" />
       <item itemvalue="Python.glob" />
       <item itemvalue="Python.class_frame (1)" />
+      <item itemvalue="Python.class_display" />
       <item itemvalue="Python.ex_arrowkeys" />
       <item itemvalue="Python.test_classframe" />
+      <item itemvalue="Python.test_coord" />
       <item itemvalue="Python.test_modules" />
-      <item itemvalue="Python.structs" />
-      <item itemvalue="Python.ex_frame_nested_linedisp" />
     </list>
     <recent_temporary>
       <list>
         <item itemvalue="Python.test_classframe" />
+        <item itemvalue="Python.test_coord" />
+        <item itemvalue="Python.class_display" />
         <item itemvalue="Python.ex_arrowkeys" />
         <item itemvalue="Python.test_modules" />
-        <item itemvalue="Python.structs" />
-        <item itemvalue="Python.ex_frame_nested_linedisp" />
       </list>
     </recent_temporary>
   </component>
@@ -691,11 +697,6 @@
           <option name="timeStamp" value="45" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/src/libTerm/examples/ex_menu_list_simple.py</url>
-          <line>32</line>
-          <option name="timeStamp" value="53" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/src/libTerm/modules/class_menu.py</url>
           <line>377</line>
           <option name="timeStamp" value="67" />
@@ -709,6 +710,31 @@
           <url>file://$PROJECT_DIR$/src/libTerm/modules/class_menu.py</url>
           <line>614</line>
           <option name="timeStamp" value="75" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/libTerm/modules/class_display.py</url>
+          <line>1</line>
+          <option name="timeStamp" value="101" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/libTerm/modules/class_context.py</url>
+          <line>5</line>
+          <option name="timeStamp" value="102" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/libTerm/modules/class_context.py</url>
+          <line>6</line>
+          <option name="timeStamp" value="103" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/libTerm/modules/class_controls.py</url>
+          <line>27</line>
+          <option name="timeStamp" value="104" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/src/libTerm/modules/class_frame.py</url>
+          <line>79</line>
+          <option name="timeStamp" value="105" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>

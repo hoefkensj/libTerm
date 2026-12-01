@@ -1,11 +1,11 @@
 #!/usr/bin/env python
 import asyncio
-from abc import ABCMeta
+from abc import ABCMeta, abstractmethod
 
 from libTerm.components.enums import DrawState, Move
 from libTerm.components.rgbcolor import ColorSet, RGBColor as Color
 from libTerm.components.structs import FixedSet
-from libTerm.components.tools import Cascade
+
 from libTerm import Term,Coord,Ansi
 
 
@@ -203,127 +203,146 @@ default_markup.lnr.selected=Markup('selected')
 default_markup.lnr.selected.colors=ColorSet(fg=Color(160,160,160),bg=Color(64,192,64))
 default_markup.lnr.selected.mkup=''
 
-from enum import IntFlag,auto
-class Initialized(IntFlag):
-	init      = 0
-	framebase = 1
-	borders   = auto()
-
 class DisplayBase(metaclass=ABCMeta):
 	STATE=DrawState
-	Init=Initialized
 	Ansi=Ansi
 	_term= Term()
 
-	_prop = FixedSet('title', 'subtitle','border')
-	_flags = FixedSet('initialized','framestate','drawstate','event')
-	_mkup = FixedSet('active', 'default', 'focus','titles', defaults=[FixedSet('bg', 'fg', 'reset', 'unset')])
-	_border = FixedSet('frame', 'erase','backup')
+	_prop = FixedSet('title', 'subtitle')
+	_flags = FixedSet('initialized','displaystate','drawstate','event')
+	_mkup = FixedSet('active', 'current','default', 'selected', defaults=[FixedSet('line', 'linenr', 'gutter', 'bullet', 'selectedline', 'editline' ,defaults=[FixedSet('bg', 'fg', 'reset', 'unset')])])
+
 	_tpl = FixedSet('mkup',)
-	_str = FixedSet('border')
+	_opts = FixedSet('numbers', 'gutter', 'bullets', 'gutters', 'hidden', 'wrap', 'scroll', defaults=[False])
+	_symset = FixedSet('bullets')
+	_viewrange=FixedSet('v','h',defaults=[ViewRange(1,40)])
+	_templates = FixedSet('default', defaults=[FixedSet('line', 'gutter', 'mods', 'mkup',defaults=[FixedSet('number','loc', 'ctrl', 'prefix', 'line', 'suffix', 'end')])])
+	_buffers=FixedSet('print','line','clear')
+	_templates.default.line = FixedSet('loc', 'ctrl', 'prefix', 'line', 'suffix', 'end')
 	def __init__(s, ctx=None, parent=None,*a, **k):
-		s.ctx=ctx
-		s.parent=parent
-		s.hasparent=True if parent is not None else False
-		s.term=Cascade(
-		            None,
-		            lambda:k.get('term'),
-					   lambda:s.parent._term,
-					   lambda:Term()
-		)
+		s.name = k.get('name', k.get('frm'))
+		s._ctx= ctx
+		s._parent=parent
+		s._location = Coord(0,0)
+		s._size = Coord(0,0)
+
 		s._queue_draw=[]
 		s._queue_event=asyncio.Event()
-		s._flags.initialized=Initialized(0)
-		s.name=k.get('name',k.get('id'))
-		s.opts={}
-		s.opts['numbers']=True
-		s.opts['gutter']=True
-		s.opts['bullets']=False
-		s.opts['gutters']=False
-		s.opts['hidden']=False
-		s.opts['wrap']=False
-		s.opts['scroll']=False
-		s.tool={}
-		s.tool['symbols']={}
-		s.tool['symbols']['bullet']='⟪«‹… …›»⟫'
+		s._drawcount=0
+		s._symset.bullets='⟪«‹… …›»⟫'
+		# same shape as FrameBase, minus the frame/border state
+		s._prop=FixedSet('title','subtitle')
+		s._flags=FixedSet('initialized','displaystate','drawstate','event','contentstate','asyncdraw','asyncdone')
+		s._flags.initialized=0
+		s._flags.event=FixedSet('sizeChanged','locationChanged','displaystateChanged','drawstateChanged', defaults=[asyncio.Event()])
+		s._flags.displaystate=FixedSet('focus','hidden','active', defaults=[False])
+		s._flags.contentstate=FixedSet('overflow','scroll','shift','wrap', defaults=[False])
+		s._flags.drawstate=DrawState(0)
+		s._flags.asyncdraw=asyncio.Event()
+		s._flags.asyncdone=asyncio.Event()
+
+		s._tpl=FixedSet('mkup')
+		s._tpl.mkup='{MOD}{{MKUP}}'
+
+		s._mkup.default.line=ColorSet(fg=Color(192,192,192))
+		s._mkup.default.linenr=ColorSet(fg=Color(192,192,192))
+		s._mkup.default.gutter=ColorSet(bg=Color(64,64,64))
+		s._mkup.default.selectedline=ColorSet(bg=Color(64,64,64))
+		s._mkup.default.editline=ColorSet(bg=Color(64,64,64))
+		s._mkup.default.bullet=ColorSet(fg=Color(192,192,192))
+		s._mkup.current=s._mkup.default
+
+
+
 		s.limits={}
 		s._location=None
 		s._size=None
-		s._ctlflags={}
-		s._ctlflags['overflow']=False
-		s._ctlflags['scroll']=False
-		s._ctlflags['shift']=False
-		s._ctlflags['wrap']=False
-		s._viewrange={}
-		s._viewrange['v']=ViewRange(1,40)
-		s._viewrange['h']=ViewRange(1,80)
 		s._count={}
-		s._flags={}
-		s._flags['drawstate']=DrawState(0)
-		s._flags['asyncdraw']=asyncio.Event()
-		s._flags['asyncdone']=asyncio.Event()
-		s._flags['overflow']=False
 		s._data={}
 		s._cache={}
-		s._templates={}
-		s._templates['default']={}
+
 		s._buffers={}
+
 	@property
-	def drawflag(s):
-		return s._flags['drawstate']
-	@drawflag.setter
-	def drawflag(s, flags):
-		s._flags['drawstate']=flags
-	def toggleflag(s,flags):
-		s._flags['drawstate']^=flags
-	def setflag(s,flags):
-		s._flags['drawstate']|=flags
-	def clearflag(s,flags):
-		s._flags['drawstate']&=~flags
+	def ctx(s):
+		return s._ctx
+
+	@property
+	def loop(s):
+		return s.ctx.loop
+
+	@property
+	def drawqueue(s):
+		while s._queue_draw:
+			yield s._queue_draw.pop(0)
+
+	@drawqueue.setter
+	def drawqueue(s, item):
+		s._queue_draw += [item]
+		s._queue_event.set()
+
 
 	@property
 	def location(s):
-		if s._location is None:
-			if s.hasparent:
-				s._location=s.parent.location+Coord(2,2)
-			else:
-				s._location=Coord(1,1)
+		s._location=s._parent.location+Coord(1,1)
 		return s._location
-	@location.setter
-	def location(s,val):
-		draw = s.STATE
-		s._location=val+Coord(2, 2)
-		s.drawflag = draw.WIPE | draw.UPDATE | draw.DRAW
-		print('\x1b[1;120H'+repr(s.drawflag),end='',flush=True)
 
-		s.draw()
 	@property
 	def size(s):
-		if s._size is None and s.parent is not None:
-			s._size=s.parent.size+Coord(-2,-3)
-		s.state=1
-		return s._size
+		return s._parent.size-Coord(2,2)
 
-	@size.setter
-	def size(s,val):
-		draw = s.STATE
-		s._size=val+Coord(-2,-3)
-		s.drawflag= draw.WIPE | draw.REBUILD | draw.DRAW
-		print('\x1b[1;120H'+repr(s.drawflag),end='',flush=True)
+	@property
+	def focus(s):	return s._flags.displaystate.focus
+	@focus.setter
+	def focus(s,val):
+		s._flags.displaystate.focus=val
+		s._flags.event.focusChanged.set()
+
+	@property
+	def active(s):	return s._flags.displaystate.active
+	@active.setter
+	def active(s,val):
+		s._flags.displaystate.active=val
+		s._flags.event.activeChanged.set()
+
+	@property
+	def show(s):	return not s._flags.displaystate.hidden
+	@show.setter
+	def show(s,val=True):
+		s._flags.displaystate.hidden=not val
+		s.opts.hidden=not val
 		s.draw()
+
+	@property
+	def drawqueue(s):
+		while s._queue_draw:
+			yield s._queue_draw.pop(0)
+	@drawqueue.setter
+	def drawqueue(s,item):
+		s._queue_draw+=[item]
+		s._queue_event.set()
+
+	async def asyncdraw(s):
+		while True:
+			while s.drawqueue:
+				await s._queue_event.wait()
+				s._queue_event.clear()
+				s.draw()
+
+	def draw(s):
+		printstring = ''
+		s._drawcount += 1
+		for i, item in enumerate(s.drawqueue):
+			string = item.format(XY=s.location.ansi, **s.mkup)
+			printstring += '{XY}{STR}'.format(XY=s.location.ansi, STR=string, **s.mkup)
+		print(printstring.format(**s.mkup), end='', flush=True)
+
 	@property
 	def mkup(s):
-		s._mkup.active=s._mkup.default
-		if s._flags.framestate.focus:
-			s._mkup.active=s._mkup.focus
-		if s._flags.framestate.active:
-			s._mkup.active=s._mkup.active
-		mkup={'MKUP':s._mkup.active.ansi,
-			  'MKUP_TITLE':s._mkup.titles,
-				  'MKUP_SUBTITLE':s._mkup.titles,
-		'MKUP_STATUS':s._mkup.titles,
-			  }
-		return {k:mkup.get(k).format(**mkup) for k in mkup}
+		s._mkup.current=s._mkup.default
+		if s._flags.displaystate.focus:
+			s._mkup.current=s._mkup.focus
+		return	s._mkup.current
 
 class LineDisplay(DisplayBase):
 	"""
@@ -335,10 +354,9 @@ class LineDisplay(DisplayBase):
 
 	"""
 
+
 	def __init__(s,ctx=None,parent=None,**k):
 		super().__init__(ctx=ctx,parent=parent,**k)
-		s._viewrange['v'] = ViewRange(1, 40)
-		s._viewrange['h'] = ViewRange(1, 80)
 		s._data['lines']={}
 		s._data['idx']=0
 		s._count['lines']=0
@@ -346,19 +364,16 @@ class LineDisplay(DisplayBase):
 		s._buffers['print']={}
 		s._buffers['line']={}
 		s._buffers['clear']={}
-		s._mkup=default_markup
-		s._templates['default']['LINE']={}
-		s._templates['default']['LINE']['LOC']='{XY}'
-		s._templates['default']['LINE']['CTRL']='{MODS}'
-		s._templates['default']['LINE']['PREFIX']='{MKUP}{LPAD}{{PREFIX}}{RPAD}{END}'
-		s._templates['default']['LINE']['LINE']='{MKUP}{LPAD}{{LINE}}{RPAD}{END}'
-		s._templates['default']['LINE']['SUFFIX']='{MKUP}{LPAD}{{SUFFIX}}{RPAD}{END}'
-		s._templates['default']['LINE']['END']='{RESET}'
-		s._templates['default']['GUTTER']= {}
-		s._templates['default']['GUTTER']['NUMBER']='{NUM}'
-		s._templates['default']['MODS']='{SEL}{FOC}{PIC}{CNF}'
-		s._templates['default']['MKUP']='{FG}{BG}{HL}{UL}'
-		s.drawflag=DrawState.NONE
+		s._markup=default_markup
+		s._templates.default.line.loc='{XY}'
+		s._templates.default.line.ctrl='{MODS}'
+		s._templates.default.line.prefix='{MKUP}{LPAD}{{PREFIX}}{RPAD}{END}'
+		s._templates.default.line.line='{MKUP}{LPAD}{{LINE}}{RPAD}{END}'
+		s._templates.default.line.suffix='{MKUP}{LPAD}{{SUFFIX}}{RPAD}{END}'
+		s._templates.default.line.end='{RESET}'
+		s._templates.default.gutter.number='{NUM}'
+		s._templates.default.mods='{SEL}{FOC}{PIC}{CNF}'
+		s._templates.default.mkup='{FG}{BG}{HL}{UL}'
 		s.draw()
 
 	def __len__(s):
@@ -391,7 +406,7 @@ class LineDisplay(DisplayBase):
 		:return:
 		"""
 		s.addline(line.rstrip("\n"))
-		s._flags['drawstate']=s.STATE.UPDATE
+		s._flags.drawstate=s.STATE.UPDATE
 		s.draw()
 
 	# def initspace(s):
@@ -403,7 +418,7 @@ class LineDisplay(DisplayBase):
 	# 	ltpl = s._templates['default']['LINE']
 	# 	mtpl = s._templates['default']['MKUP']
 	#
-	# 	if s.opts['hidden'] is False:
+	# 	if s.opts.hidden is False:
 	# 		for l in range(1,s.size.y):
 	# 			mkup = mtpl.format(FG='',  BG='',  UL='', HL='')
 	# 			loc = ltpl['LOC'].format(XY=xy.format(Y=line))
@@ -412,26 +427,22 @@ class LineDisplay(DisplayBase):
 	#
 	# 			print(line['LINE'].format(SEL='',LINE=wipe,LNR=gutter))
 
-	def show(s,val=True):
-		s._hidden=not val
-		s.draw()
-
 	def _build(s):
 		xy = f'\x1b[{{Y}};{s.location.x}H'
-		ltpl=s._templates['default']['LINE']
-		mtpl=s._templates['default']['MKUP']
+		ltpl=s._templates.default.line
+		mtpl=s._templates.default.mkup
 
 		rng=s._printrange('y')
 		vp=range(rng['start'],rng['stop'])
 		for l,line in enumerate(vp,start=1):
 
-			if s.opts['gutter']:
-				pfxbg=s.mkup.lnr.default.colors.bg.ansibg
+			if s.opts.gutter:
+				pfxbg=s._markup.lnr.default.colors.bg.ansibg
 			else:
 				pfxbg=''
 
 
-			mkup=mtpl.format(FG=s.mkup.lnr.default.colors.fg.ansifg,
+			mkup=mtpl.format(FG=s._markup.lnr.default.colors.fg.ansifg,
 							 BG=pfxbg,
 							 UL='', HL='')
 			loc=ltpl['LOC'].format(XY=xy.format(Y=line))
@@ -448,11 +459,11 @@ class LineDisplay(DisplayBase):
 		for l, idx in enumerate(s._data['lines'], start=1):
 			tpls = s._buffers['line'][l]
 			line = s._data['lines'][idx]
-			if s.opts['numbers']:
+			if s.opts.numbers:
 				nr = f'{idx}. '.rjust(len(str(idx)) + 3)
-				lnr = s._templates['default']['GUTTER']['NUMBER'].format(NUM=nr)
+				lnr = s._templates.default.gutter.number.format(NUM=nr)
 				adjust = -len(nr)
-			if not s.opts['wrap']:
+			if not s.opts.wrap:
 				line = line['crop'](adjust=adjust)
 			
 			s._buffers['print'][l] = [str(s._buffers['line'][l]['LOC'])]
@@ -463,11 +474,11 @@ class LineDisplay(DisplayBase):
 			tpls = s._buffers['line'][l]
 			offset = s._viewrange['v'].start + l
 			line = s._data['lines'][offset]
-			if s.opts['numbers']:
+			if s.opts.numbers:
 				nr = f'{offset}. '.rjust(4)
-				lnr = s._templates['default']['GUTTER']['NUMBER'].format(NUM=nr)
+				lnr = s._templates.default.gutter.number.format(NUM=nr)
 				adjust = -len(nr)
-			if not s.opts['wrap']:
+			if not s.opts.wrap:
 				line = line['crop'](adjust=adjust)
 			s._buffers['print'][l] = [stdfr(s._buffers['line'][l]['LOC'])]
 			s._buffers['print'][l] += [tpls['LINE'].format(PREFIX=lnr, LINE=line, SUFFIX='')]
@@ -475,7 +486,7 @@ class LineDisplay(DisplayBase):
 	def update_buffers(s):
 
 		adjust=0
-		if not s._ctlflags['overflow']:
+		if not s._ctlflags.overflow:
 			s.frame_fill(adjust)
 
 		else:
@@ -535,12 +546,12 @@ class LineDisplay(DisplayBase):
 		s._data['idx']+=1
 		s._measure(line)
 		s._data['lines'][s._data['idx']]={'data':line,'crop':s.crop(line)}
-		if not s._ctlflags['overflow']:
+		if not s._flags.contentstate.overflow:
 			s._viewrange['v'].stop=s._data['idx']
 			# print('\x1b[2;1H',s.data_idx,s._viewrange['v'])
 
 		if s._data['idx'] == s.size.y:
-			s._ctlflags['overflow']=True
+			s._ctlflags.overflow=True
 
 	def scroll(s, val):
 		v=val
@@ -568,17 +579,9 @@ class LineDisplay(DisplayBase):
 		for idx in s._buffers['clear']:
 			print(s._buffers['clear'][idx], end='', flush=True)
 
-	@property
-	def drawqueue(s):
-		while s._queue_draw:
-			yield s._queue_draw.pop(0)
-	@drawqueue.setter
-	def drawqueue(s,item):
-		s._queue_draw+=[item]
-		s._queue_event.set()
-
 	def draw(s):
 		printstring = ''
+		s._drawcount+=1
 
 		for i, item in enumerate(s.drawqueue):
 			string = item.format(XY=s.location.ansi, **s.mkup)

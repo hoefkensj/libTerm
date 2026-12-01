@@ -51,6 +51,14 @@ class Context:
 	def term(s):
 		return s._term
 
+	@property
+	def control(s):
+		return s._controls
+	@control.setter
+	def control(s,ctrl):
+		s._controls.match(ctrl)
+
+
 
 	def addFrame(s,**k):
 		from libTerm.modules.class_frame import Frame

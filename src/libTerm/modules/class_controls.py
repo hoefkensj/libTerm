@@ -2,10 +2,9 @@
 
 
 class Controls:
-	def __init__(s,**k):
-		s._ctx=k.get('ctx')
-		s._loop=None
-		s.input= None
+	def __init__(s,ctx,parent=None,**k):
+		s._ctx=ctx
+		s.input= s._ctx.term.tty.input
 		s.registry = {}
 		s.keys = set()
 		s.seqs = []
@@ -17,20 +16,12 @@ class Controls:
 
 		s.event=None
 		s.partial = False
-		if s._loop is not None:
-			s._loop.add_reader(s.input.fd, s.match)
-	@property
-	def ctx(s):
-		if s._ctx is None:
-			from libTerm.modules.class_context import Context
-			s._ctx=Context()
-			s._loop=s._ctx.loop
-			s.input=s._ctx.term.tty.input
-		return s._ctx
+		s._ctx.loop.add_reader(s._ctx.term.tty.input.fd, s.match)
 
 
 
 	def regkey(s, key, func):
+
 		s.registry[key]=func
 		s.keys.add(key)
 	def regseq(s, seq, func):
@@ -45,7 +36,6 @@ class Controls:
 		s.seqin+=[s.keyin]
 
 	def match(s,*a):
-
 		def matchsingle():
 			for matchkey in s.keys:
 				if s.keyin == matchkey:
