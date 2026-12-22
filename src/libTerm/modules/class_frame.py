@@ -19,10 +19,8 @@ class Initialized(IntFlag):
 class FrameBase(metaclass=ABCMeta):
 	Init=Initialized
 	Ansi=ansi
+
 	_term= Term()
-
-
-
 	_symset = FixedSet('current','box', 'test', 'default','bold','double', 'erase', 'user')
 	_prop = FixedSet('title', 'subtitle','border')
 	_flags = FixedSet('initialized','framestate','drawstate','event')
@@ -89,6 +87,20 @@ class FrameBase(metaclass=ABCMeta):
 	@size.setter
 	@abstractmethod
 	def size(s,value): ...
+
+	async def asyncdraw(s):
+		while True:
+			await s._queue_event.wait()
+			s._queue_event.clear()
+			s.draw()
+
+	def draw(s):
+		printstring=''
+		s._drawcount+=1
+		for item in s.drawqueue:
+			printstring += s.location.ansi+item.format(XY=s.location.ansi, **s.mkup)
+		print(printstring.format(**s.mkup), end='', flush=True)
+
 
 # s=FixedSet('test', 'ikkel', 'zzz')
 # s.test='sss'
@@ -194,14 +206,10 @@ class Frame(FrameBase):
 				s._fulldraw()
 				s._flags.event.locationChanged.set()
 
-
-
 	def _fulldraw(s):
 		s.drawqueue=s.border()
-
-		for d in s.displays:
-			s.displays[d].draw()
-
+		for display in s.displays:
+			s.displays[display].draw()
 	@property
 	def drawqueue(s):
 		while s._queue_draw:
@@ -210,8 +218,6 @@ class Frame(FrameBase):
 	def drawqueue(s,item):
 		s._queue_draw+=[item]
 		s._queue_event.set()
-
-
 
 	@property
 	def focus(s):	return s._flags.framestate.focus
@@ -240,21 +246,8 @@ class Frame(FrameBase):
 	def show(s,val=True):
 		s._flags.framestate.hidden=not val
 		s._fulldraw()
-	async def asyncdraw(s):
-		while True:
-			while s.drawqueue:
-				await s._queue_event.wait()
-				s._queue_event.clear()
-				s.draw()
 
 
-	def draw(s):
-		printstring=''
-		s._drawcount+=1
-		for i,item in enumerate(s.drawqueue):
-			string=item.format(XY=s.location.ansi, **s.mkup)
-			printstring+='{XY}{STR}'.format(XY=s.location.ansi,STR=string,**s.mkup)
-		print(printstring.format(**s.mkup), end='', flush=True)
 
 
 	def addDisplay(s,name,disp,select=True):
@@ -266,8 +259,8 @@ class Frame(FrameBase):
 	def selectDisplay(s,n=1):
 		s.display=s.displays.get(n)
 
-	def print(s,line):
-		s.display.print(line)
+	def print(s,string):
+		s.display.print(string)
 
 	def printto(s,display,line):
 		s.displays[display].print(line)

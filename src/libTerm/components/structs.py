@@ -131,9 +131,12 @@ class FixedSet(dict):
 				kv=getattr(s,key).formatdict()
 			else:
 				kv={key.upper():getattr(s,key)}
-		fd={**fd,**kv}
+			fd={**fd,**kv}
 		return fd
 
+class TemplateSet:
+	def __init__(s,templatestring,**k):
+		s.string=templatestring
 
 
 class Border:
@@ -257,3 +260,60 @@ class Border:
 	def __str__(s):
 		return ''.join([s.top,*s.mid,s.bot])
 
+class ViewRange():
+	def __init__(s,start,size):
+		s._start=start
+		s._size=size
+		s._stop=start+size-1
+		s._end=s._stop
+	@property
+	def size(s):
+		s._size=s._stop-s._start
+		return s._size
+	@size.setter
+	def size(s,newsize):
+		s._size=newsize
+	def shift(s,value=1):
+		if (s._start+value) >= 0:
+			s._start+=value
+			s._stop+=value
+	def grow(s,value=1):
+		if s._stop+value <= s._end:
+			s._stop+=value
+	@property
+	def start(s):
+		return s._start
+	@start.setter
+	def start(s,val):
+		if val >= 0:
+			s._start=val
+			s._stop=val+s.size-1
+
+	@property
+	def stop(s):
+		stop=s._stop
+		if s._stop>s._end:
+			stop=s._end
+		return stop
+	@stop.setter
+	def stop(s,val):
+		start=val-s.size
+		if start >= 1:
+			s._stop=val
+			s._start=val-s.size
+		else:
+			s._stop=val
+			s._start=1
+
+	@property
+	def end(s):
+		return s._end
+	@end.setter
+	def end(s,val):
+		s._end=val
+
+	def __call__(s):
+		return list(range(s.start,s.stop))
+
+	def __str__(s):
+		return f'ViewRange({s.start},{s.stop})'

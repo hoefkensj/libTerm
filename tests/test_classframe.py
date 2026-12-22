@@ -1,7 +1,11 @@
 #!/usr/bin/env python
 import asyncio
+from time import sleep
 from libTerm import Term,Coord
-
+from random import randint
+def DEMODATA():
+	data=''.join([f'abcdefghijklmnopqrstuvwxyz '[randint(0, 26)] for i in range(randint(1, 150))])
+	return data
 async def resizer(ctx):
 	for _ in range(100):
 		i=0;j=0;k=0;l=0
@@ -23,6 +27,18 @@ async def resizer(ctx):
 			await asyncio.sleep(0.05)
 			ctx.frm_First.h_resize(-1)
 			ctx.frm_First.v_resize(-1)
+async def linprinter(ctx):
+	while True:
+		string=''
+		for _ in range(randint(1,5)):
+			string+=DEMODATA()+'\n'
+		ctx.frame.print(string)
+		await asyncio.sleep(randint(0,5000)/1000)
+
+
+
+# print(f'\x1b[{n}G.',end='',flush=True)
+
 
 async def Flasher(ctx):
 	i = 0
@@ -41,6 +57,8 @@ if __name__=='__main__':
 	term.buffer=term.Buffers.ALTERNATE
 	ctx=Context(term=term)
 
+
+
 	def frame(action,value):
 		def function(*a):
 			getattr(ctx.frame,action)(value)
@@ -52,7 +70,7 @@ if __name__=='__main__':
 	# asyncio.set_event_loop(loop)
 	ctx.addFrame(name='frm_First',
 				 location=Coord(15,5),
-				 size=Coord(25 , 10),
+				 size=Coord(55 , 10),
 				 title='first',
 				 subtitle='frm',
 				 status=''
@@ -68,18 +86,25 @@ if __name__=='__main__':
 	ctx.control.regkey('2',frame('move',Coord(0,+1)))
 	# ctx.frame.draw()
 	did=ctx.frame.addDisplay(name='line',disp=LineDisplay,)
-	ctx.frame.print('testteeee')
+	# ctx.frame.print('testtaaa')
+	# ctx.frame.print('testtbbbb')
+	# ctx.frame.print('testtdaccc')
+	# ctx.frame.print('testtddd')
+	# ctx.frame.print('testteee')
 
 	# ctx.frm_First.location=Coord(45,5)
 	# ctx.frm_First.size=Coord(80,5)
 	ctx.frame.focus=True
 	loop.create_task(ctx.frame.asyncdraw(),name='framedraw')
+	loop.create_task(Flasher(ctx),name='flasher')
+	loop.create_task(linprinter(ctx),name='printr')
 	# t1=loop.create_task(Flasher(ctx),name='flasher')
 	# t2=loop.create_task(resizer(ctx),name='resize')
 
 
 
 	ctx.frame.focus=False
+
 	loop.run_forever()
 
 

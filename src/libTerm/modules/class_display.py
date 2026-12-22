@@ -4,7 +4,7 @@ from abc import ABCMeta, abstractmethod
 
 from libTerm.components.enums import DrawState, Move
 from libTerm.components.rgbcolor import ColorSet, RGBColor as Color
-from libTerm.components.structs import FixedSet
+from libTerm.components.structs import FixedSet,ViewRange
 
 from libTerm import Term,Coord,Ansi
 
@@ -95,45 +95,6 @@ from libTerm import Term,Coord,Ansi
 # 			for l, line in enumerate(s.data[s.viewrange[1]:s.viewrange[0]]):
 # 				print(s.linetpl.format(Y=s.loc.y + s.size.y - l, LINE=s.crop(line)), end='', flush=True)
 #
-class ViewRange():
-	def __init__(s,start,size):
-		s._start=start
-		s.size=size
-		s._stop=start+size-1
-
-	def shift(s,value=1):
-		if (s._start+value) >= 0:
-			s._start+=value
-			s._stop+=value
-
-	@property
-	def start(s):
-		return s._start
-	@start.setter
-	def start(s,val):
-		if val >= 0:
-			s._start=val
-			s._stop=val+s.size-1
-
-	@property
-	def stop(s):
-		return s._stop
-	@stop.setter
-	def stop(s,val):
-		start=val-s.size
-		if start >= 1:
-			s._stop=val
-			s._start=val-s.size
-		else:
-			s._stop=val
-			s._start=1
-
-
-	def __call__(s):
-		return list(range(s.start,s.stop))
-
-	def __str__(s):
-		return f'ViewRange({s.start},{s.stop})'
 
 class Markup():
 	def __init__(s,name):
@@ -144,21 +105,25 @@ class Markup():
 	def get(s,*props):
 		return '\x1b['+';'.join([s.__getattribute__(prop) for prop in props])+'m'
 
-class TemplateSet:
+
+		
+
+class TemplateSet(FixedSet):
 	def __init__(s,):
-		s._location='{XY}'
-		s._markups={'HL':'{HL}{DATA}{NOHL}','FG':'{FG}{DATA}{NOFG}','BG':'{BG}{DATA}{NOBG}','UL':'{UL}{DATA}{NOUL}'}
-		s._controls={'SEL':'{SEL}{DATA}{SEL}','FOC':'{FOC}{DATA}{FOC}','PIC':'{PIC}{DATA}{PIC}','CNF':'{CNF}{DATA}{CNF}'}
-		s._markup='{MKUP}'
-		s._demarkup='DMKUP'
-		s._control='{CTRL}'
-		s._decontrol='{DCTRL}'
-		s._prefix='{PREFIX}'
-		s._leftpad='{LPAD}'
-		s._rightpad='{RPAD}'
-		s._data='{DATA}'
-		s._suffix='{SUFFIX}'
-		s._end='{RESET}'
+		s._gen=['mkup','xy','mkup','mods','lpad','rpad','ctrl']
+		s._ctrls=['sel','foc','pic','cnf']
+		s._keys=['prefix','suffix','string','num','data',]
+
+		strs = {}
+		for key in s._keys:
+			strs[key]={}
+			for ctrl in s.ctrls:
+				strs[key][ctrl]='{}{}{}'.format(f'{{{ctrl.upper()}}}',f'{{{key.upper()}}}',f'{{ENDMKUP}}')
+			setattr(s,key,string)
+
+		def tpl(key):
+			s._keys.get(key)
+
 	def apply_mkup(s,item,markup=None):
 		if markup=='all'|markup is None:
 			for mkup in s.markups:
@@ -177,7 +142,7 @@ class TemplateSet:
 
 
 	# def enable(s,):
-	def __str__(s):
+	def __str__(s):                                                                                                                                                                                    
 		return '{LOC}{CTRL}{PREFIX}{DATA}{SUFFIX}{END}'.format(**s)
 	def __dict__(s):
 		return {'LOC':s.location,
@@ -187,81 +152,76 @@ class TemplateSet:
 		'SUFFIX':s.markup+s.suffix+s.demarkup,
 		'END':s.end	}
 
-default_markup=Markup('display')
-default_markup.line=Markup('line')
-default_markup.line.default=Markup('default')
-default_markup.line.default.colors=ColorSet(fg=Color(160,160,160),bg=Color(16,16,16))
-default_markup.line.default.mkup=''
-default_markup.line.selected=Markup('selected')
-default_markup.line.selected.colors=ColorSet(fg=Color(160,160,160),bg=Color(64,192,64))
-default_markup.line.selected.mkup='\x1b[7m'
-default_markup.lnr=Markup('lnr')
-default_markup.lnr.default=Markup('default')
-default_markup.lnr.default.colors=ColorSet(fg=Color(128,128,128),bg=Color(64,64,64))
-default_markup.lnr.default.mkup=''
-default_markup.lnr.selected=Markup('selected')
-default_markup.lnr.selected.colors=ColorSet(fg=Color(160,160,160),bg=Color(64,192,64))
-default_markup.lnr.selected.mkup=''
+# class Preset(FixedSet):
+# 	def __init__(s,*a,**k):
+# 		super.__init__()
+#
+# preset_color.default=Preset(
+# **{
+# 	'line'            :   ColorSet(fg=Color(192,192,192)),
+# 	'linenr'          :   ColorSet(fg=Color(192,192,192)),
+# 	'gutter'          :   ColorSet(bg=Color(64,64,64)),
+# 	'selectedline'    :   ColorSet(bg=Color(64,64,64)),
+# 	'editline'        :   ColorSet(bg=Color(64,64,64)),
+# 	'bullet'          :   ColorSet(fg=Color(192,192,192)),
+# })
+#
+# tpl_line.default=TemplateSet(
+# **{
+# 	'loc'             :   '{XY}' ,
+# 	'ctrl'            :   '{MODS}' ,
+# 	'prefix'          :   '{MKUP}{LPAD}{{PREFIX}}{RPAD}{END}' ,
+# 	'line'            :   '{MKUP}{LPAD}{{LINE}}{RPAD}{END}' ,
+# 	'suffix'          :   '{MKUP}{LPAD}{{SUFFIX}}{RPAD}{END}' ,
+# 	'end'             :   '{RESET}' ,
+# })
+#
+#
+
+
+
+
+
+
+
+
+mods = '{SEL}{FOC}{PIC}{CNF}'
+mkup = '{FG}{BG}{HL}{UL}'
+
 
 class DisplayBase(metaclass=ABCMeta):
-	STATE=DrawState
 	Ansi=Ansi
 	_term= Term()
+	_prop = FixedSet(lgut=True,rgut=True, lnrs=True, wrap=False,scroll=True,shift=True)
+	_flags = FixedSet('initialized', 'displaystate', 'contentstate', 'changed')
+	_flags.changed = FixedSet('visible','size', 'location', 'displaystate', 'drawstate','data', defaults=[asyncio.Event()])
+	_flags.displaystate = FixedSet('focus', 'hidden', 'active', defaults=[False])
+	_flags.contentstate = FixedSet('overflow', 'scroll', 'shift', defaults=[False])
 
-	_prop = FixedSet('title', 'subtitle')
-	_flags = FixedSet('initialized','displaystate','drawstate','event')
-	_mkup = FixedSet('active', 'current','default', 'selected', defaults=[FixedSet('line', 'linenr', 'gutter', 'bullet', 'selectedline', 'editline' ,defaults=[FixedSet('bg', 'fg', 'reset', 'unset')])])
-
-	_tpl = FixedSet('mkup',)
+	_mkup = FixedSet('active', 'current','default', 'selected', defaults=[
+				FixedSet('line', 'linenr', 'gutter', 'bullet', 'selectedline', 'editline' )])
 	_opts = FixedSet('numbers', 'gutter', 'bullets', 'gutters', 'hidden', 'wrap', 'scroll', defaults=[False])
-	_symset = FixedSet('bullets')
-	_viewrange=FixedSet('v','h',defaults=[ViewRange(1,40)])
-	_templates = FixedSet('default', defaults=[FixedSet('line', 'gutter', 'mods', 'mkup',defaults=[FixedSet('number','loc', 'ctrl', 'prefix', 'line', 'suffix', 'end')])])
-	_buffers=FixedSet('print','line','clear')
-	_templates.default.line = FixedSet('loc', 'ctrl', 'prefix', 'line', 'suffix', 'end')
+	_symset = FixedSet(bullets='⟪«‹… …›»⟫')
+	_templates = FixedSet('default', defaults=[
+					FixedSet('line', 'lgutter','rgutter','lspacer','rspacer','lpad','rpad', 'mods', 'mkup')])
+	_buffers=FixedSet('print','line','clear',defaults=[{}])
+	_data=FixedSet(lines={},idx=0,count=0,longest=0)
+
+
 	def __init__(s, ctx=None, parent=None,*a, **k):
 		s.name = k.get('name', k.get('frm'))
 		s._ctx= ctx
 		s._parent=parent
 		s._location = Coord(0,0)
 		s._size = Coord(0,0)
-
 		s._queue_draw=[]
 		s._queue_event=asyncio.Event()
 		s._drawcount=0
-		s._symset.bullets='⟪«‹… …›»⟫'
-		# same shape as FrameBase, minus the frame/border state
-		s._prop=FixedSet('title','subtitle')
-		s._flags=FixedSet('initialized','displaystate','drawstate','event','contentstate','asyncdraw','asyncdone')
-		s._flags.initialized=0
-		s._flags.event=FixedSet('sizeChanged','locationChanged','displaystateChanged','drawstateChanged', defaults=[asyncio.Event()])
-		s._flags.displaystate=FixedSet('focus','hidden','active', defaults=[False])
-		s._flags.contentstate=FixedSet('overflow','scroll','shift','wrap', defaults=[False])
-		s._flags.drawstate=DrawState(0)
-		s._flags.asyncdraw=asyncio.Event()
-		s._flags.asyncdone=asyncio.Event()
-
-		s._tpl=FixedSet('mkup')
-		s._tpl.mkup='{MOD}{{MKUP}}'
-
-		s._mkup.default.line=ColorSet(fg=Color(192,192,192))
-		s._mkup.default.linenr=ColorSet(fg=Color(192,192,192))
-		s._mkup.default.gutter=ColorSet(bg=Color(64,64,64))
-		s._mkup.default.selectedline=ColorSet(bg=Color(64,64,64))
-		s._mkup.default.editline=ColorSet(bg=Color(64,64,64))
-		s._mkup.default.bullet=ColorSet(fg=Color(192,192,192))
-		s._mkup.current=s._mkup.default
-
-
 
 		s.limits={}
 		s._location=None
 		s._size=None
 		s._count={}
-		s._data={}
-		s._cache={}
-
-		s._buffers={}
 
 	@property
 	def ctx(s):
@@ -296,22 +256,32 @@ class DisplayBase(metaclass=ABCMeta):
 	@focus.setter
 	def focus(s,val):
 		s._flags.displaystate.focus=val
-		s._flags.event.focusChanged.set()
+		s._flags.changed.focus.set()
 
 	@property
 	def active(s):	return s._flags.displaystate.active
 	@active.setter
 	def active(s,val):
 		s._flags.displaystate.active=val
-		s._flags.event.activeChanged.set()
+		s._flags.changed.active.set()
 
 	@property
 	def show(s):	return not s._flags.displaystate.hidden
 	@show.setter
-	def show(s,val=True):
-		s._flags.displaystate.hidden=not val
-		s.opts.hidden=not val
-		s.draw()
+	def show(s,val):
+		s._flags.displaystate.hidden=val
+		s._flags.changed.visible.set()
+
+	@property
+	def mkup(s):
+		s._mkup.current=s._mkup.default
+		if s._flags.displaystate.focus:
+			s._mkup.current=s._mkup.focus
+		if s._flags.displaystate.active:
+			s._mkup.current = s._mkup.active
+		return	s._mkup.current
+
+
 
 	@property
 	def drawqueue(s):
@@ -323,11 +293,12 @@ class DisplayBase(metaclass=ABCMeta):
 		s._queue_event.set()
 
 	async def asyncdraw(s):
+		print('asyncdraw')
+		# await s._flags.initialized.wait()
 		while True:
-			while s.drawqueue:
-				await s._queue_event.wait()
-				s._queue_event.clear()
-				s.draw()
+			await s._queue_event.wait()
+			s.draw()
+			s._queue_event.clear()
 
 	def draw(s):
 		printstring = ''
@@ -337,13 +308,12 @@ class DisplayBase(metaclass=ABCMeta):
 			printstring += '{XY}{STR}'.format(XY=s.location.ansi, STR=string, **s.mkup)
 		print(printstring.format(**s.mkup), end='', flush=True)
 
-	@property
-	def mkup(s):
-		s._mkup.current=s._mkup.default
-		if s._flags.displaystate.focus:
-			s._mkup.current=s._mkup.focus
-		return	s._mkup.current
 
+
+
+
+
+from libTerm.components.templatefab import load_linedisplay
 class LineDisplay(DisplayBase):
 	"""
 	a line display that is framed of in size , and can be used to
@@ -353,41 +323,37 @@ class LineDisplay(DisplayBase):
 	charakters can be accessed in scroll mode by moving the viewport right
 
 	"""
-
-
+	_prop = FixedSet('title', 'subtitle')
 	def __init__(s,ctx=None,parent=None,**k):
 		super().__init__(ctx=ctx,parent=parent,**k)
-		s._data['lines']={}
-		s._data['idx']=0
-		s._count['lines']=0
-		s._cache['longest_line']=0
-		s._buffers['print']={}
-		s._buffers['line']={}
-		s._buffers['clear']={}
-		s._markup=default_markup
-		s._templates.default.line.loc='{XY}'
-		s._templates.default.line.ctrl='{MODS}'
-		s._templates.default.line.prefix='{MKUP}{LPAD}{{PREFIX}}{RPAD}{END}'
-		s._templates.default.line.line='{MKUP}{LPAD}{{LINE}}{RPAD}{END}'
-		s._templates.default.line.suffix='{MKUP}{LPAD}{{SUFFIX}}{RPAD}{END}'
-		s._templates.default.line.end='{RESET}'
-		s._templates.default.gutter.number='{NUM}'
-		s._templates.default.mods='{SEL}{FOC}{PIC}{CNF}'
-		s._templates.default.mkup='{FG}{BG}{HL}{UL}'
-		s.draw()
+		s._viewrange = FixedSet('v', 'h', defaults=[ViewRange(1, 1)])
+		s._mkup.default.line=ColorSet(bg=Color(0,0,0))
+		s._mkup.default.gutter=ColorSet(bg=Color(64,64,64))
+		s.ctx.loop.create_task(s.asyncdraw(),name='displaydraw')
+		s.ctx.loop.create_task(s.queuelines(),name='queuelines')
+		s._linetpl='{LGUTTER}{LSPACER}{DATA}{RSPACER}{RGUTTER}'
+		s._flags.changed.data.clear()
+		s._templates.default.lgutter=ColorSet(bg=Color(64,64,64)).ansi+'  '+Ansi.RESET
+		s._templates.default.rgutter=''+Ansi.RESET
+		s._templates.default.lspacer=' '
+		s._templates.default.rspacer=''
+		s._templates.default.lgutter= Color(132, 132, 132).ansibg + '{LGUTTER}' + Ansi.RESET
+
+		s._initdisplay()
+
 
 	def __len__(s):
-		return s._data['idx']
-	def _measure(s,line):
-		cur=s._cache['longest_line']
-		l=len(line)
-		if l > cur:
-			s._cache['longest_line'] = l
-			s.extendlines()
+		return s._data.idx
+
+	def _initdisplay(s):
+		print(repr(s._templates.default.formatdict()))
+		lines=[s._linetpl.format(**s._templates.default.formatdict(),DATA=' '*(s.size.x-3))for line in range(s.size.y)]
+		s.drawqueue=f'{Move.DOWN(1)}{Move.LEFT(s.size.x)}'.join(lines)
 
 	@property
 	def lines(s):
-		return s._data['lines'].values()
+		return s._data.lines.values()
+
 	def _printrange(s, xy):
 		x={}
 		y={}
@@ -399,15 +365,18 @@ class LineDisplay(DisplayBase):
 
 		return XY.get(xy)
 
-	def print(s,line):
+	def printline(s,line):
 		"""
 		Prints/Appends a line to the display
 		:param line: the string/line to append
 		:return:
 		"""
-		s.addline(line.rstrip("\n"))
-		s._flags.drawstate=s.STATE.UPDATE
-		s.draw()
+
+
+	def print(s,text):
+		for line in text.split('\n'):
+			if line != '':
+				s.addline(line.replace("\n",''))
 
 	# def initspace(s):
 	# 	# s.printrng('y')
@@ -427,38 +396,12 @@ class LineDisplay(DisplayBase):
 	#
 	# 			print(line['LINE'].format(SEL='',LINE=wipe,LNR=gutter))
 
-	def _build(s):
-		xy = f'\x1b[{{Y}};{s.location.x}H'
-		ltpl=s._templates.default.line
-		mtpl=s._templates.default.mkup
 
-		rng=s._printrange('y')
-		vp=range(rng['start'],rng['stop'])
-		for l,line in enumerate(vp,start=1):
-
-			if s.opts.gutter:
-				pfxbg=s._markup.lnr.default.colors.bg.ansibg
-			else:
-				pfxbg=''
-
-
-			mkup=mtpl.format(FG=s._markup.lnr.default.colors.fg.ansifg,
-							 BG=pfxbg,
-							 UL='', HL='')
-			loc=ltpl['LOC'].format(XY=xy.format(Y=line))
-			prefix=ltpl['PREFIX'].format(LPAD='',RPAD='',MKUP=mkup,END='\x1b[m')
-			suffix=ltpl['SUFFIX'].format(LPAD='',RPAD='',MKUP=mkup,END='\x1b[m')
-			line=ltpl['LINE'].format(LPAD='',RPAD='',MKUP='',END='\x1b[m')
-			s._buffers['line'][l]={}
-			s._buffers['line'][l]['LOC']=loc
-			s._buffers['line'][l]['LINE']=prefix+line+suffix
-			s._buffers['line'][l]['WIPE']=' '*s.size.x
-			s._buffers['clear'][l]=loc+s._buffers['line'][l]['WIPE']
 
 	def frame_fill(s, adjust):
-		for l, idx in enumerate(s._data['lines'], start=1):
+		for l, idx in enumerate(s._data.lines, start=1):
 			tpls = s._buffers['line'][l]
-			line = s._data['lines'][idx]
+			line = s._data.lines.idx
 			if s.opts.numbers:
 				nr = f'{idx}. '.rjust(len(str(idx)) + 3)
 				lnr = s._templates.default.gutter.number.format(NUM=nr)
@@ -473,7 +416,7 @@ class LineDisplay(DisplayBase):
 		for l in range(1, s.size.y + 1):
 			tpls = s._buffers['line'][l]
 			offset = s._viewrange['v'].start + l
-			line = s._data['lines'][offset]
+			line = s._data.lines[offset]
 			if s.opts.numbers:
 				nr = f'{offset}. '.rjust(4)
 				lnr = s._templates.default.gutter.number.format(NUM=nr)
@@ -483,20 +426,13 @@ class LineDisplay(DisplayBase):
 			s._buffers['print'][l] = [stdfr(s._buffers['line'][l]['LOC'])]
 			s._buffers['print'][l] += [tpls['LINE'].format(PREFIX=lnr, LINE=line, SUFFIX='')]
 
-	def update_buffers(s):
 
-		adjust=0
-		if not s._ctlflags.overflow:
-			s.frame_fill(adjust)
 
-		else:
-			s.frame_autoscroll(adjust)
-
-	def extendlines(s):
-		for line in s._data['lines'].values():
-			if len(line['data']) < s._cache['longest_line']:
-				line['data'].ljust(s._cache['longest_line'])
-				line['crop']=s.crop(line['data'])
+	async def extendlines(s):
+		for line in [*s._data.lines.values()]:
+			if len(line) < s._data.longest:
+				line.ljust( s._data.longest)
+				# line.crop=s.crop(line.data)
 
 	def wrap(s,line):
 		# TODO: figure this out as it seems impossible with this setup
@@ -515,43 +451,47 @@ class LineDisplay(DisplayBase):
 				ol=ol[maxw:]
 
 
-	def crop(s,line):
-		def cropped(adjust=0):
-			cropping = False
-			clipping = False
-			nfix   = color(64,192,64).ansi.fg + '…' + '\x1b[39m'
-			maxw   = s._viewrange['h'].size
-			start  = s._viewrange['h'].start
-			stop   = s._viewrange['h'].stop+adjust+2
-			suffix = f' [{nfix}]' if len(line)>(maxw+adjust) else False
-			l      = line.ljust(maxw).rjust(maxw)[start:stop]
-			crop   = line.ljust(maxw).rjust(maxw)[stop:]
-			if crop.strip(' ')!='':
-				cropping=True
-			if start > 0:
-				clipping=True
-			if clipping:
-				l=nfix+l[:-1]
-			if cropping:
-				l=l[:-5]+suffix
-
-			#
-			# if len(l)<s._viewrange['h'].size+adjust:
-			# 	l+=' '*(s._viewrange['h'].size+(adjust-len(l)))
-
-			return l
-		return cropped
+	# def crop(s,line):
+	# 	def cropped(adjust=0):
+	# 		cropping = False
+	# 		clipping = False
+	# 		nfix   = color(64,192,64).ansi.fg + '…' + '\x1b[39m'
+	# 		maxw   = s._viewrange['h'].size
+	# 		start  = s._viewrange['h'].start
+	# 		stop   = s._viewrange['h'].stop+adjust+2
+	# 		suffix = f' [{nfix}]' if len(line)>(maxw+adjust) else False
+	# 		l      = line.ljust(maxw).rjust(maxw)[start:stop]
+	# 		crop   = line.ljust(maxw).rjust(maxw)[stop:]
+	# 		if crop.strip(' ')!='':
+	# 			cropping=True
+	# 		if start > 0:
+	# 			clipping=True
+	# 		if clipping:
+	# 			l=nfix+l[:-1]
+	# 		if cropping:
+	# 			l=l[:-5]+suffix
+	#
+	# 		#
+	# 		# if len(l)<s._viewrange['h'].size+adjust:
+	# 		# 	l+=' '*(s._viewrange['h'].size+(adjust-len(l)))
+	#
+	# 		return l
+	# 	return cropped
 
 	def addline(s,line):
-		s._data['idx']+=1
-		s._measure(line)
-		s._data['lines'][s._data['idx']]={'data':line,'crop':s.crop(line)}
+		s._data.idx+=1
+		s._viewrange.v.end=s._data.idx
+		s._data.lines[s._data.idx]=line
 		if not s._flags.contentstate.overflow:
-			s._viewrange['v'].stop=s._data['idx']
-			# print('\x1b[2;1H',s.data_idx,s._viewrange['v'])
+			s._viewrange.v.grow(1)
+			s._flags.changed.data.set()
+		else:
+			s._viewrange.v.shift(1)
+			s._flags.changed.data.set()
 
-		if s._data['idx'] == s.size.y:
-			s._ctlflags.overflow=True
+		if s._data.idx == s.size.y+1:
+			s._flags.contentstate.overflow=True
+
 
 	def scroll(s, val):
 		v=val
@@ -559,7 +499,7 @@ class LineDisplay(DisplayBase):
 		if not s._scroll:
 			s._scroll = True
 		if s._scroll:
-			if s._viewrange['v'].stop+1 == s._data['idx']:
+			if s._viewrange['v'].stop+1 == s._data.idx:
 				s._scroll = False
 			elif s._viewrange['v'].start == 1:
 				v=0
@@ -575,15 +515,22 @@ class LineDisplay(DisplayBase):
 		s._viewrange['h'].shift(val)
 		s.update_buffers()
 
-	def wipelines(s):
-		for idx in s._buffers['clear']:
-			print(s._buffers['clear'][idx], end='', flush=True)
 
-	def draw(s):
-		printstring = ''
-		s._drawcount+=1
+	async def queuelines(s):
+		while True:
+			lines=[]
+			await s._flags.changed.data.wait()
+			for idx in s._viewrange.v():
+				lnr='{LNR}. '.format(LNR=str(idx).rjust(len(str(s._viewrange.v.end))))
+				data=str(s._data.lines[idx]).rstrip(' ')
+				width = s.size.x - (len(lnr)+1)
+				if len(data)>=width:
+					data=data[:width-2]+'…'+Color(0,255,255).ansifg+'»'+Ansi.RESET
+				else:
+					data=data.ljust(width,' ')
+				lines+=['{LGUTTER}{LSPACER}{DATA}'.format(**s._templates.default.formatdict(), DATA=data)]
+			printlines=f'{Move.DOWN(1)}{Move.LEFT(s.size.x)}'.join(lines)
+			s.drawqueue=printlines
 
-		for i, item in enumerate(s.drawqueue):
-			string = item.format(XY=s.location.ansi, **s.mkup)
-			printstring += '{XY}{STR}'.format(XY=s.location.ansi, STR=string, **s.mkup)
-		print(printstring.format(**s.mkup), end='', flush=True)
+
+			s._flags.changed.data.clear()
