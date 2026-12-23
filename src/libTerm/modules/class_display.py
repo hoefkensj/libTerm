@@ -4,7 +4,7 @@ from abc import ABCMeta, abstractmethod
 
 from libTerm.components.enums import DrawState, Move
 from libTerm.components.rgbcolor import ColorSet, RGBColor as Color
-from libTerm.components.structs import FixedSet,ViewRange
+from libTerm.components.structs import FixedSet,ViewRange,TemplateString
 
 from libTerm import Term,Coord,Ansi
 
@@ -331,13 +331,19 @@ class LineDisplay(DisplayBase):
 		s._mkup.default.gutter=ColorSet(bg=Color(64,64,64))
 		s.ctx.loop.create_task(s.asyncdraw(),name='displaydraw')
 		s.ctx.loop.create_task(s.queuelines(),name='queuelines')
-		s._linetpl='{LGUTTER}{LSPACER}{DATA}{RSPACER}{RGUTTER}'
+		s._templates.default=TemplateString('{LGUTTER}{LSPACER}{DATA}{RSPACER}{RGUTTER}')
+		s._templates.default.lgutter=TemplateString('{MKUP}{LGUTTER}{RESET}',reset=Ansi.RESET)
+		s._templates.default.lspacer=TemplateString('{MKUP}{LSPACER}{RESET}',mkup='',reset=Ansi.RESET)
+		s._templates.default.data=TemplateString('{MKUP}{DATA}{RESET}',reset=Ansi.RESET)
+		s._templates.default.rspacer=TemplateString('{MKUP}{RSPACER}{RESET}',mkup='',rspacer='',reset=Ansi.RESET)
+		s._templates.default.rgutter=TemplateString('{MKUP}{RGUTTER}{RESET}',mkup='',rgutter='',reset=Ansi.RESET)
+		s._templates.default.lgutter.mkup=ColorSet(bg=Color(32,32,32),fg=Color(128,128,128)).ansi
+		s._templates.default.data.mkup=ColorSet(bg=Color(0,0,0)).ansi
+		s._templates.default.lgutter.lgutter='{LNR}. '
+		s._templates.default.lspacer.lspacer=' '
 		s._flags.changed.data.clear()
-		s._templates.default.lgutter=ColorSet(bg=Color(64,64,64)).ansi+'  '+Ansi.RESET
-		s._templates.default.rgutter=''+Ansi.RESET
-		s._templates.default.lspacer=' '
-		s._templates.default.rspacer=''
-		s._templates.default.lgutter= Color(132, 132, 132).ansibg + '{LGUTTER}' + Ansi.RESET
+
+		# s._templates.default.lgutter= Color(132, 132, 132).ansibg + '{LGUTTER}' + Ansi.RESET
 
 		s._initdisplay()
 
@@ -346,8 +352,14 @@ class LineDisplay(DisplayBase):
 		return s._data.idx
 
 	def _initdisplay(s):
-		print(repr(s._templates.default.formatdict()))
-		lines=[s._linetpl.format(**s._templates.default.formatdict(),DATA=' '*(s.size.x-3))for line in range(s.size.y)]
+		display=s._templates.default()
+		display.data=' '*(s.size.x-3)
+		display.lgutter=''
+		display.rgutter=''
+		display.lspacer=''
+		display.rspacer=''
+
+		lines=[str(display) for line in range(s.size.y)]
 		s.drawqueue=f'{Move.DOWN(1)}{Move.LEFT(s.size.x)}'.join(lines)
 
 	@property
@@ -521,14 +533,21 @@ class LineDisplay(DisplayBase):
 			lines=[]
 			await s._flags.changed.data.wait()
 			for idx in s._viewrange.v():
-				lnr='{LNR}. '.format(LNR=str(idx).rjust(len(str(s._viewrange.v.end))))
+				lnr=str(idx).rjust(len(str(s._viewrange.v.end)))
+				s._templates.default.lgutter.lgutter = lnr
 				data=str(s._data.lines[idx]).rstrip(' ')
-				width = s.size.x - (len(lnr)+1)
-				if len(data)>=width:
-					data=data[:width-2]+'…'+Color(0,255,255).ansifg+'»'+Ansi.RESET
+				width = s.size.x - (len(lnr))-3
+
+				if len(data)>width:
+					s._templates.default.data.data=data[:width]+'…'
+					s._templates.default.rgutter.mkup=Color(0,255,255).ansifg
+					s._templates.default.rgutter.rgutter='»'
 				else:
-					data=data.ljust(width,' ')
-				lines+=['{LGUTTER}{LSPACER}{DATA}'.format(**s._templates.default.formatdict(), DATA=data)]
+					s._templates.default.data.data=data.ljust(width,' ')
+					s._templates.default.rgutter.mkup = Color(0, 255, 255).ansifg
+					s._templates.default.rgutter.rgutter = ' '
+				lines+=[str(s._templates.default)]
+
 			printlines=f'{Move.DOWN(1)}{Move.LEFT(s.size.x)}'.join(lines)
 			s.drawqueue=printlines
 

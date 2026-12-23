@@ -33,7 +33,7 @@ async def linprinter(ctx):
 		for _ in range(randint(1,5)):
 			string+=DEMODATA()+'\n'
 		ctx.frame.print(string)
-		await asyncio.sleep(randint(0,5000)/1000)
+		await asyncio.sleep(randint(0,1000)/5000)
 
 
 

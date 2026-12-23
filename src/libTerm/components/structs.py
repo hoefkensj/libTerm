@@ -134,11 +134,71 @@ class FixedSet(dict):
 			fd={**fd,**kv}
 		return fd
 
-class TemplateSet:
+class TemplateString(dict):
 	def __init__(s,templatestring,**k):
-		s.string=templatestring
+		s._keys=[]
+		s._string=templatestring
+		s._kwargs=k
+		for key in s._keysfromstring():
+			setattr(s,key,k.get(key))
+	def __setitem__(s, key, value):
+		if key in s._keys:
+			super().__setitem__(key,value)
+	def __getitem__(s, key):
+		val=key.upper()
+		if key in s._keys:
+			val=super().__getitem__(key)
+			if val is None:
+				val='{'+key.upper()+'}'
+		return val
+	def __getattr__(s, key):
+		if key.startswith('_'):
+			val=super().__getattribute__(key)
+		else:
+			val=s.__getitem__(key)
+		return val
 
+	def __dir__(s):
+		return sorted(set(super().__dir__()) | {
+			key for key in s._keys if isinstance(key, str) and key.isidentifier()
+		})
 
+	def __setattr__(s, key, value):
+		if key.startswith('_'):
+			super().__setattr__(key,value)
+		elif key in s._keys:
+			super().__setitem__(key,value)
+		else:
+			raise AttributeError
+	def _keysfromstring(s):
+		key=''
+		keys=[]
+		inkey=False
+		for i,char in enumerate(s._string):
+			if char=='{' :
+				inkey=not inkey
+			elif char == '}' and inkey:
+				fullkey=key
+				keys+=[fullkey.casefold()]
+				key=''
+				inkey=False
+			else:
+				if inkey:
+					key+=char
+		s._keys=keys
+		return keys
+	def __str__(s):
+		return s._string.format(**s.__dict__())
+	def __dict__(s):
+		dct={}
+		for key in s._keys:
+				dct[key.upper()] = s.__getitem__(key)
+		return dct
+	def __call__(s):
+		string=str(s._string)
+		return TemplateString(string,**s._kwargs)
+	def format(s,**k):
+		return str(s).format(**k)
 class Border:
 	Ansi=Ansi
 	def __init__(s,ctx=None,parent=None,**k):
