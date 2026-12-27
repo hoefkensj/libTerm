@@ -36,8 +36,8 @@ class TermModes:
 			elif mode == s.Mode.NONE:
 				pass
 				# s.modeNormal()
-			elif mode==s.Mode.NORMAL:
+			elif mode==s.Modes.NORMAL:
 				s.modeNormal()
-			elif mode==s.Mode.CONTROL:
+			elif mode==s.Modes.CONTROL:
 				s.modeCtl()
 			return s.current

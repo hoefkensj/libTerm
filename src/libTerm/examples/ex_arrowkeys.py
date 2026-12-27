@@ -1,5 +1,5 @@
 # /usr/bin/env python
-import asyncio
+import asyncio,sys
 
 from libTerm import Term
 
@@ -67,7 +67,7 @@ def ArrowKeys(key):
 	elif key in 'qQ':
 		loop=asyncio.get_running_loop()
 		loop.stop()
-
+		sys.exit()
 
 def CheckInput(term):
 	def checkinput():
@@ -86,13 +86,16 @@ def main(term):
 
 
 if __name__ == '__main__':
+	from libTerm import Ansi, Modes, Buffers
 	import atexit
 	def ExitProcedure(t):
-		t.ANSI.cls()
-		t.mode = t.MODE.NORMAL
-		t.buffer = t.BUFFER.DEFAULT
+		Ansi.cls()
+		t.mode = Modes.NORMAL
+		t.buffer = Buffers.DEFAULT
+		t.cursor.show=True
+		t.attr.echo=True
 	t=Term()
-	t.mode=t.Modes.CONTROL
+	t.mode= Modes.CONTROL
 	t.buffer = t.Buffers.ALTERNATE
 	t.Ansi.cls()
 	atexit.register(ExitProcedure,t)
